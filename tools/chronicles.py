@@ -13,6 +13,12 @@ JOURNAL = re.compile(rb"apps/([a-z0-9][a-z0-9-]{1,62}[a-z0-9])/JOURNAL\.md")
 NOTICE = "> Fictional office story — not a test or release report."
 HEADING = re.compile(r"(?m)^# ([^\r\n]+)\r?$")
 MAX_BYTES = 32768
+SPARK = (ROOT / "SPARK.txt").read_text(encoding="ascii")
+CROWN_BLOCK = "```\n" + SPARK + "```\n\n"
+FOUNDER_MESSAGE = (ROOT / "FOUNDER_MESSAGE.txt").read_text(encoding="utf-8")
+FOUNDER_BLOCK = "---\n\n" + FOUNDER_MESSAGE + "\n---\n\n"
+SPARK_HEADER = CROWN_BLOCK + FOUNDER_BLOCK
+
 
 
 @dataclass(frozen=True)
@@ -32,17 +38,29 @@ def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args])
 
 
-def parse_journal(raw):
+def parse_journal(raw, require_crown=False):
     if not 0 < len(raw) <= MAX_BYTES:
         raise ValueError("Missing or oversized journal")
     text = raw.decode("utf-8")
     headings = list(HEADING.finditer(text))
-    if not headings or headings[0].start() != 0:
-        raise ValueError("Journal must begin with a level-one chapter title")
+    if not headings:
+        raise ValueError("Journal requires a level-one chapter title")
+    starts = []
+    for heading in headings:
+        # Legacy historical chapters may have only a crown or no header.
+        header_start = heading.start() - len(SPARK_HEADER)
+        has_header = header_start >= 0 and text[header_start:heading.start()] == SPARK_HEADER
+        if require_crown and not has_header:
+            raise ValueError("Each chapter must begin with the exact SPARK.txt crown and FOUNDER_MESSAGE.txt message")
+        crown_start = heading.start() - len(CROWN_BLOCK)
+        has_crown = crown_start >= 0 and text[crown_start:heading.start()] == CROWN_BLOCK
+        starts.append(header_start if has_header else crown_start if has_crown else heading.start())
+    if starts[0] != 0:
+        raise ValueError("Journal must begin with the Spark header and chapter title (legacy titles are readable)")
     result = []
     for i, heading in enumerate(headings):
         title = heading.group(1).strip()
-        end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
+        end = starts[i + 1] if i + 1 < len(headings) else len(text)
         prose = text[heading.end():end].strip()
         if i == 0:
             lines = prose.splitlines()
@@ -122,6 +140,11 @@ body { margin:0; background:var(--paper); color:var(--ink);
 main { max-width:760px; padding:clamp(20px,5vw,56px); margin:auto; }
 a { color:var(--accent); text-underline-offset:.2em; }
 a:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+.spark { width:max-content; max-width:100%; overflow-x:auto; margin:0 auto 1.5rem;
+  font:clamp(4px,.9vw,7px)/.7 monospace; color:var(--ink); white-space:pre; }
+.founder { border-block:1px solid var(--line); margin:0 auto 2rem; padding:1rem 0; text-align:center; }
+.founder p { margin:.65em 0; }
+article hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
 header { border-bottom:1px solid var(--line); padding-bottom:1.5rem; }
 h1 { font:600 clamp(2rem,6vw,3.8rem)/1.12 Georgia,serif; margin:.6em 0; overflow-wrap:anywhere; }
 p,li { overflow-wrap:anywhere; }
@@ -148,16 +171,27 @@ def page(title, contents, head):
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
         'style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
         f'<title>{esc(title)} · The PocketOS Chronicles</title><style>{STYLE}</style></head>'
-        f'<body><main>{contents}<footer><small>Fictional office serial. Source snapshot: '
+        f'<body><main><pre class="spark" role="img" aria-label="Vincent Teuben’s original PocketOS crown">{esc(SPARK)}</pre><section class="founder" aria-label="Message from Vincent Teuben">{prose_html(FOUNDER_MESSAGE)}</section>{contents}<footer><small>Fictional office serial. Source snapshot: '
         f'{esc(head[:12])}. Canon only when built from accepted official main; '
         'branch/PR snapshots are unpublished previews.</small></footer></main></body></html>\n'
     )
 
 
 def prose_html(body):
-    # Plain text, never arbitrary Markdown/HTML rendering.
+    # Escape everything first; render only a tiny, inert Markdown subset.
     paragraphs = re.split(r"\n[ \t]*\n", body.replace("\r\n", "\n"))
-    return "".join(f"<p>{esc(p)}</p>" for p in paragraphs if p.strip())
+    result = []
+    for paragraph in paragraphs:
+        if not paragraph.strip():
+            continue
+        if paragraph.strip() == "---":
+            result.append("<hr>")
+            continue
+        safe = esc(paragraph)
+        safe = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", safe)
+        safe = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", safe)
+        result.append(f"<p>{safe}</p>")
+    return "".join(result)
 
 
 def write_reader(output, head, chapters):

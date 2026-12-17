@@ -4,25 +4,70 @@ A required part of every `raith-web-v1` app is `apps/<id>/JOURNAL.md`.
 Write the chapter before app acceptance, then keep it with the submitted
 revision. It is part of the app's public MIT-licensed contribution.
 
-The first line must be a level-one chapter title. Immediately follow it
-with the literal notice shown below (a blank line is allowed). Write at
-least one substantive paragraph of original fiction. Use basic Markdown
-prose only; no URLs, embedded images, or raw HTML. UTF-8, max 32 KiB.
-The preview builder copies the Markdown bytes and exposes a separate SHA-256;
-it does not evaluate links, render HTML or execute content. The separate
-Chronicles reader escapes all contributed text and displays plain prose.
+## Vincent's Spark — mandatory chapter masthead
+
+At the very top of **every chapter/page**, put the original 58 × 58 ASCII
+crown from [SPARK.txt](SPARK.txt) inside an unlabelled fenced code block.
+Copy the rows exactly, including their leading spaces, using '#' for an
+on-pixel and a space for an off-pixel (trailing off-pixels are implicit).
+Do not rotate, crop, redesign, replace it with an emoji, or use an image,
+URL, HTML, external font or proprietary extension. It is Vincent Teuben's
+personal Spark, not a sprint award or a condition of the MIT license. Eline owns consistency; CP guards the
+exact original; Senta reviews readability. Frank guards Vincent’s founder message.
+
+Immediately below the crown, insert a blank line, a Markdown horizontal rule
+(three hyphens), a blank line, the exact message in
+[FOUNDER_MESSAGE.txt](FOUNDER_MESSAGE.txt), a blank line and another
+horizontal rule followed by a blank line. Do not edit, translate, paraphrase,
+omit or add to the signed message. It is Vincent’s personal thank-you to
+the world, not a fictional character speaking or a license condition.
+
+Follow the complete Spark header with a level-one chapter title. For the
+first chapter immediately follow the title with the literal fiction
+notice shown below (a blank line is allowed). Write at least one substantive
+paragraph of original fiction. UTF-8, max 32 KiB. No URLs, images, raw HTML,
+or links. Basic Markdown only: paragraphs, straight dialogue, occasional
+**bold**, *italic* and a standalone horizontal rule for a scene change.
+The crown is ordinary monospaced text, not an image dependency. A host may
+still fail to open a valid file; never treat a saved-file receipt or link
+alone as successful delivery. Always offer a lossless UTF-8 plain-text
+fallback and, if the host cannot display the file, present the complete
+chapter inline with its original fenced crown and signed founder message. No extra build or approval
+should be needed just to read it.
+Markdown has no physical page boundaries; a page means a chapter, not a
+screen or printer page. The offline Chronicles reader places the crown above
+every chapter and contents page, immediately followed by the founder message,
+once only, and escapes contributed text.
+
+Example (the actual fenced crown must contain all 58 original rows):
 
 ```markdown
+[exact fenced crown from SPARK.txt, no placeholder in actual journal]
+
+---
+
+Let’s create the future of personal computing together!
+
+You just made PocketOS a little bit more personal!
+
+Thank you so much!
+
+Vincent Teuben.
+
+---
+
 # The title of the chapter
 
 > Fictional office story — not a test or release report.
 
-The office had barely recovered from yesterday's adventure when...
+The office was quiet. Too quiet.
 ```
 
-This notice remains at the start of the journal when a future release
-appends a separately titled chapter using another level-one heading (`# Title`),
-without repeating the notice. Leave all earlier bytes unchanged. Preserve accepted episodes exactly.
+Append a new complete Spark header (crown and founder message) and separately titled chapter on updates; leave
+all earlier bytes unchanged. The fiction notice stays with the first
+chapter. Preserve accepted episodes exactly. Legacy title-only historical
+and legacy crown-only chapters remain readable in the offline reader.
+
 Do not declare imaginary tests PASS. Factual controls, runtime, review
 and test results belong in the PR and preview status, not this story.
 
@@ -61,6 +106,12 @@ the app or embedded software. An update can continue the serial as well.
 
 ### Write scenes, not reports
 
+- Senta's style rule: favour short, active sentences and short paragraphs
+  (typically one to three sentences). Let action and natural dialogue set the
+  pace; split long compound sentences, remove filler and avoid a wall of
+  text. A memorable longer line is fine when it earns its place. Keep scene
+  dividers and emphasis sparse; never use HTML, exotic Markdown or visuals
+  that depend on the reader's renderer.
 - Open on a concrete moment: something happening in the office, a strange
   object, a conversation interrupted, or the consequences of an earlier
   scene. Show the action through details, dialogue, timing and reactions.
@@ -115,6 +166,11 @@ the app or embedded software. An update can continue the serial as well.
 Before submission, check with the author and, independently, at maintainer
 review:
 
+- [ ] Every chapter begins with the exact Vincent Spark from SPARK.txt and
+  the unmodified signed message from FOUNDER_MESSAGE.txt;
+  no redraws, missing rows or reader-specific extensions.
+- [ ] Sentences are short and clear, paragraphs breathe, and emphasis and
+  scene breaks work in basic Markdown.
 - [ ] The episode stands on its own and leaves a credible continuation.
 - [ ] It follows the established voices, canon and privacy boundaries.
 - [ ] It contains an actual scene, character interaction and a payoff,

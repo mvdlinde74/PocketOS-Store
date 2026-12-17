@@ -105,7 +105,10 @@ must be tested in the host before saying it ran; a user-reported play test is
 evidence of that specific host/device only. See [SECURITY.md](SECURITY.md).
 
 Point to `README.txt` for opening instructions, `preview.json` for hashes
-and build status, and `JOURNAL.md` for the full chapter. No claims of
+and build status, and `JOURNAL.md` for the full chapter. Offer the byte-identical
+`JOURNAL.txt` as a viewer-independent fallback, and present the complete
+chapter inline on request or if the viewer fails. Never require a retry
+of a broken viewer as the only option. No claims of
 publication, native installation, or independent approval. Keep the **Play**,
 **Change**, and **Hold** actions accessible; ask for explicit **Accept &
 submit** after the candidate has been tried. See [LLM acceptance](ACCEPTANCE.md).
@@ -142,6 +145,11 @@ build authorization, and offer it with the preview. Storytelling is
 part of the pleasure, not a substitute for engineering or evidence.
 
 - Read [the established fictional team](https://github.com/vincentteuben/PocketOS/blob/main/doc/TEAM.md) (when available; otherwise use the public project team description) and a bounded sample (e.g. three) of the latest accepted Store stories in chronological official PR merge/commit order, oldest of that sample first, not alphabetical app ID. Maintain character voices, the existing setting, consequences and a thread that the next episode can continue. For simultaneous submissions that did not have access to each other, write parallel/interleaved scenes, not an invented episode sequence. Do not assign a new shared mutable index. If an earlier story or chronology is unavailable, state that rather than invent its content.
+- Begin every chapter with Vincent's exact fenced ASCII crown from
+  [SPARK.txt](SPARK.txt), immediately followed by the signed message in
+  [FOUNDER_MESSAGE.txt](FOUNDER_MESSAGE.txt) between Markdown horizontal rules.
+  Frank guards the message. Eline verifies the design, CP guards the original,
+  and Senta checks clear short sentences, brief paragraphs and plain Markdown.
 - Write a short, genuinely enjoyable chapter (roughly 500–900 words by
   default; a shorter, stronger story is welcome) with scene-setting,
   natural dialogue, absurd office humour, a small turning point or
