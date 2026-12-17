@@ -4,7 +4,7 @@ A browser handoff is a supported **draft preview**, not Store validation.
 It is intended for ordinary assistants that can read public documents
 but cannot download the SDK into their execution sandbox.
 
-Read the raw Create protocol and the pinned RAITH API. Show the concept
+Read the complete self-contained llms.txt entry; it embeds the pinned RAITH API, exact archival header and draft handoff. No further fetch is required for a draft. Show the concept
 and wait for Build approval. Draft the full fictional chapter first.
 Create the normal four local candidate files using the public text
 specifications. Use the real Store builder when available. If absent,
@@ -14,9 +14,8 @@ or claim submission. The Preview Lab supplies the trusted runtime.
 
 ## Transport
 
-The public site path is intended to be
-`https://vincentteuben.github.io/PocketOS/create/`; use it only after
-the public deployment and browser check are confirmed. The browser
+The deployed and browser-checked public site is
+`https://vincentteuben.github.io/PocketOS/create/`. The browser
 handoff does not require the assistant's code sandbox to use the network.
 
 For short apps, encode UTF-8 bytes of the exact app.js (not a wrapper,
