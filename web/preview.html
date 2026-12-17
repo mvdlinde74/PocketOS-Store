@@ -45,8 +45,10 @@ run.onclick=()=>{
 stop.onclick=halt;
 source.oninput=()=>{halt();panel.open=true;};
 document.getElementById("sample").onclick=()=>{halt();source.value=sample;panel.open=true;change();};
-try{
- if(location.hash){
+function loadLink(){
+ if(!location.hash)return;
+ halt();panel.open=true;
+ try{
   const payload=location.hash.match(/^#app=([A-Za-z0-9_-]+)$/)?.[1];
   if(!payload||payload.length>Math.ceil(LINK_MAX*4/3))throw Error("Invalid or oversized link; paste app.js instead.");
   source.value=decode(payload.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(payload.length/4)*4,"="));
@@ -54,6 +56,8 @@ try{
   change();
   // Clear the fragment from this history entry when opened; links may still be logged by the chat provider.
   history.replaceState(null,"",location.pathname+location.search);
- }
-}catch(e){source.value="";change();error.textContent=String(e.message);}
+ }catch(e){source.value="";change();error.textContent=String(e.message);}
+}
+window.addEventListener("hashchange",loadLink);
+loadLink();
 </script></body></html>

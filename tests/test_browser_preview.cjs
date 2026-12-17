@@ -68,6 +68,7 @@ const path=require("node:path");
     await page.getByText("Stop",{exact:true}).click();
     // Malformed payload fails closed; no execution.
     await page.goto(origin+"/create/#app=bad%20link");
+    await page.locator("#error").filter({hasText:"Invalid"}).waitFor();
     assert.match(await page.locator("#error").textContent(),/Invalid/);
     assert.equal(await page.locator("iframe").count(),0);
     console.log("PASS Browser handoff: pinned runtime, actual pixels, touch/keyboard, explicit start, opaque worker, storage and fetch denied");
