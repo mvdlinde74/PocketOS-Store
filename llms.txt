@@ -3,6 +3,8 @@
 Canonical protocol: https://github.com/vincentteuben/PocketOS/blob/main/llms.txt
 Read CREATE.md, AGENTS.md, CONTRIBUTING.md, JOURNAL_FORMAT.md and SECURITY.md here. CREATE.md is the interaction contract.
 
+Vanilla explicit entry (no skill/project setup): `Read https://raw.githubusercontent.com/vincentteuben/PocketOS-Store/main/llms.txt and create a simple calculator for PocketOS.` Replace the idea. Fetch actual raw files, not a guessed repository. Web fetch and code execution network are separate: only claim a build when the exact Store source/runtime files reached the execution workspace. Use direct supported download/transfer of the official archive if available; otherwise ask for the ZIP attachment. Do not reproduce payload bytes from a summary. See the evidence matrix in ACCEPTANCE.md.
+
 Source-access gate: never treat a bare URL as proof that the repository was read. If actual Store documents and builder cannot be accessed, ask the user to attach https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip. Read/extract it if supported; otherwise stop and report the limitation. Do not create a replacement framework/project. GitHub write access is distinct from source access; use an accessible official ZIP for local candidates.
 
 Create protocol:

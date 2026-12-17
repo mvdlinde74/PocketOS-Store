@@ -6,7 +6,7 @@ This is the official, open community catalogue for [PocketOS](https://github.com
 
 ## Create your first app
 
-1. Ask your LLM: `Create github.com/vincentteuben/PocketOS Make an original falling-block puzzle!`
+1. Ask your LLM: `Read https://raw.githubusercontent.com/vincentteuben/PocketOS-Store/main/llms.txt and create an original puzzle game for PocketOS.` This explicit fetch-first prompt is for unconfigured (vanilla) chats. The shorter `Create github.com/vincentteuben/PocketOS Make an original puzzle game!` remains shorthand for hosts that actually discover the protocol.
    If a fresh chat cannot retrieve the Store, use the [portable Create handoff](https://github.com/vincentteuben/PocketOS/blob/main/doc/create-handoff.txt), [download this official source ZIP](https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip) and attach it. No unrelated framework or project should be generated.
 2. Review Eline's visual concept and Isis's estimated LLM cost. Choose **Build!** (or say **Hey ho, let's go!**) or **Change concept**.
 3. The LLM works in **your own fork of this Store**, never in the official OS/runtime repositories. It creates an application branch, builds a self-contained preview and writes a new episode of the fictional PocketOS office serial. Choose **Play / Test game**; no prior ATUM/RAITH installation is needed. Review both.
