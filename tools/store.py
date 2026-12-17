@@ -9,11 +9,11 @@ import sys
 import tempfile
 
 if __package__:
+    from .chronicles import parse_journal, story_html, story_text, founder_html, STYLE, esc, page
     from . import portable
-    from .chronicles import parse_journal
 else:
+    from chronicles import parse_journal, story_html, story_text, founder_html, STYLE, esc, page
     import portable
-    from chronicles import parse_journal
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_BLOB = "abbbc84122f19245a7cd92129fade24a96534bcb"
@@ -101,47 +101,70 @@ def syntax_check(html):
         js.write_bytes(script)
         subprocess.run(["node", "--check", str(js)], check=True)
 
+def preview_document(runner, m, journal, license_header, mode):
+    # HTML is a complete UTF-8 document, not a fragment for an unspecified viewer.
+    # Story and instructions are visible even when scripts are stripped/disabled.
+    body, script = runner.split(b"<script>", 1)
+    help_text = ("This preview uses the original embedded ATUM and RAITH binaries. "
+                 "No installation or network is required." if mode == "portable" else
+                 "This legacy preview requires the exact ATUM-managed RAITH runtime on this origin. "
+                 "Prefer the portable preview if storage is unavailable.")
+    header = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+              '<meta name="viewport" content="width=device-width, initial-scale=1">'
+              f'<title>{esc(m["name"])} · PocketOS</title><style>{STYLE}</style></head>'
+              f'<body><main><h1>{esc(m["name"])}</h1><div class="preview-help">'
+              f'<p>{help_text}</p><p>If the status stays NOT STARTED, the file viewer is not executing '
+              'JavaScript. Download/open this HTML as a page in a full browser (e.g. Safari), in an isolated '
+              'profile. The story below is always readable, even without JavaScript.</p>'
+              '<a href="#story">Read the episode while you wait</a></div>')
+    return (header.encode("utf-8") + license_header + body + story_html(journal).encode("utf-8") +
+            founder_html().encode("utf-8") + b"<script>" + script + b"</main></body></html>\n")
+
+
 def build_app(directory, output, template):
     m, code, license_text, journal = read_app(directory)
     upstream_license = (ROOT / "vendor" / "raith-LICENSE").read_bytes()
-    atum_license = (ROOT / "vendor" / "atum-LICENSE").read_bytes()
-    license_header = b"<!--\nRAITH runtime license:\n" + upstream_license + b"\nApplication license:\n" + license_text.encode("utf-8") + b"\n-->\n"
-    installed_html = license_header + render(template, code)
-    # Adapt only the trusted, hash-checked template; never rewrite app code.
-    portable_template = portable.render_template(template)
-    # Preserve the standards-mode doctype before the license comment.
-    doctype, rest = portable_template.split(b"\n", 1)
-    portable_template = doctype + b"\n<!--\nATUM runtime license:\n" + atum_license + b"\n-->\n" + license_header + rest
-    html = render(portable_template, code)
+    license_header = (b"<!--\nRAITH runtime license:\n" + upstream_license +
+                      b"\nATUM runtime license:\n" + (ROOT / "vendor/atum-LICENSE").read_bytes() +
+                      b"\nApplication license:\n" + license_text.encode("utf-8") + b"\n-->\n")
+    portable_fragment = portable.render_template(template).split(b"<body>", 1)[1].rsplit(b"</body>", 1)[0]
+    html = preview_document(render(portable_fragment, code), m, journal, license_header, "portable")
+    installed = preview_document(render(portable.installed_template(template), code), m, journal, license_header, "installed")
     syntax_check(html)
-    syntax_check(installed_html)
+    syntax_check(installed)
     target = output / m["id"]
     target.mkdir(parents=True, exist_ok=True)
     (target / "index.html").write_bytes(html)
-    (target / "installed.html").write_bytes(installed_html)
+    (target / "installed.html").write_bytes(installed)
     (target / "LICENSE").write_text(license_text, encoding="utf-8")
     (target / "RAITH-LICENSE").write_bytes(upstream_license)
-    (target / "ATUM-LICENSE").write_bytes(atum_license)
+    (target / "ATUM-LICENSE").write_bytes((ROOT / "vendor/atum-LICENSE").read_bytes())
+    (target / "PocketOS-LICENSE").write_bytes((ROOT / "vendor/pocketos-LICENSE").read_bytes())
+    # Keep the story and both licenses bundled alongside the downloadable HTML.
     (target / "JOURNAL.md").write_bytes(journal)
     (target / "JOURNAL.txt").write_bytes(journal)
+    (target / "JOURNAL.html").write_text(page(m["name"], story_html(journal), "draft"), encoding="utf-8")
+    (target / "STORY.txt").write_text(story_text(journal), encoding="utf-8")
     info = {**m, "preview": f'{m["id"]}/index.html', "sha256": digest(html),
-            "installed_preview": f'{m["id"]}/installed.html',
-            "installed_preview_sha256": digest(installed_html),
-            "runtime": portable.runtime_metadata(),
             "journal": f'{m["id"]}/JOURNAL.md', "journal_text": f'{m["id"]}/JOURNAL.txt',
-            "journal_sha256": digest(journal)}
+            "journal_sha256": digest(journal),
+            "reader": f'{m["id"]}/JOURNAL.html', "story_text": f'{m["id"]}/STORY.txt',
+            "installed_preview": f'{m["id"]}/installed.html', "installed_preview_sha256": digest(installed),
+            "runtime": portable.runtime_metadata()}
     (target / "preview.json").write_text(json.dumps({**info,
         "build_status": "assembled-syntax-checked", "runtime_execution": "not-run"},
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     guide = (f'{m["name"]} v{m["version"]}\n\n'
              'Preview assembled and syntax-checked; the application was NOT run by this builder.\n'
-             'Open index.html in an executable browser/host: it starts the original verified ATUM '
-             'Stage 0 and RAITH ABI 1 from RAM with no prior installation, database or runtime network fetch.\n'
-             'Use a disposable separate origin/profile without sensitive data. HTTPS or loopback '
-             'recommended for SHA-256. A file viewer may not run JavaScript; use an executable '
-             'preview or a private isolated test URL instead.\n'
-             'installed.html is the legacy read-only option for a compatible installed runtime.\n'
-             'Review JOURNAL.md (fiction; identical JOURNAL.txt fallback), preview.json (build status and hashes), and all licenses.\n'
+             'Read STORY.txt or JOURNAL.html first (no JavaScript required; story begins immediately).\n'
+             'Open index.html in a script-capable full browser. It embeds the exact pinned ATUM stage 0 '
+             'and RAITH ABI 1 binary, verifies both, and performs no installation or storage access.\n'
+             'If NOT STARTED persists, the file viewer may not execute scripts: open the downloaded file '
+             'in Safari or another full browser; if unavailable, read the story and report runtime not-run.\n'
+             'installed.html is the legacy origin-local runner. Run only on a disposable separate '
+             'origin/profile without sensitive data; do not silently install the runtime.\n'
+             'Runtime guidance: https://github.com/vincentteuben/RAITH/blob/57a67d24b465942a884c32b71131ed6974bb009c/llms.txt\n'
+             'Review JOURNAL.md (fiction; identical JOURNAL.txt fallback), preview.json (build status and hashes), and the included licenses.\n'
              'Only submit after the user accepts this specific app revision and approves submission.\n')
     (target / "README.txt").write_text(guide, encoding="utf-8")
     return info
@@ -182,7 +205,7 @@ def main():
             result = build_app(args.app, args.output, load_template())
             print(f"Preview built: {args.output / result['preview']} (assembly/syntax only; not run)")
             print(f"Read opening guidance: {args.output / result['id'] / 'README.txt'}")
-            print(f"Read the fictional office chapter: {args.output / result['journal']}")
+            print(f"Read the fictional office chapter first: {args.output / result['reader']}")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"Store build failed: {error}", file=sys.stderr)
         return 1

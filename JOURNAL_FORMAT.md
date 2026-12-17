@@ -6,12 +6,11 @@ revision. It is part of the app's public MIT-licensed contribution.
 
 ## Vincent's Spark — mandatory chapter masthead
 
-At the very top of **every chapter/page**, put the original 58 × 58 ASCII
+At the very top of **every archival Markdown chapter**, put the original 58 × 58 ASCII
 crown from [SPARK.txt](SPARK.txt) inside an unlabelled fenced code block.
 Copy the rows exactly, including their leading spaces, using '#' for an
 on-pixel and a space for an off-pixel (trailing off-pixels are implicit).
-Do not rotate, crop, redesign, replace it with an emoji, or use an image,
-URL, HTML, external font or proprietary extension. It is Vincent Teuben's
+Do not rotate, crop, redesign, replace it with an emoji, or use an image, URL, HTML, external font or proprietary extension **in the archival source**. It is Vincent Teuben's
 personal Spark, not a sprint award or a condition of the MIT license. Eline owns consistency; CP guards the
 exact original; Senta reviews readability. Frank guards Vincent’s founder message.
 
@@ -30,14 +29,9 @@ or links. Basic Markdown only: paragraphs, straight dialogue, occasional
 **bold**, *italic* and a standalone horizontal rule for a scene change.
 The crown is ordinary monospaced text, not an image dependency. A host may
 still fail to open a valid file; never treat a saved-file receipt or link
-alone as successful delivery. Always offer a lossless UTF-8 plain-text
-fallback and, if the host cannot display the file, present the complete
-chapter inline with its original fenced crown and signed founder message. No extra build or approval
-should be needed just to read it.
+alone as successful delivery. Always present the full story directly in the conversation immediately after build authorization, before lengthy tools/tests; put the readable title and prose first. Offer a standalone story-first HTML and plain-text reading edition, plus the archival Markdown/TXT. Do not force a reader through the large ASCII masthead or a broken viewer.
 Markdown has no physical page boundaries; a page means a chapter, not a
-screen or printer page. The offline Chronicles reader places the crown above
-every chapter and contents page, immediately followed by the founder message,
-once only, and escapes contributed text.
+screen or printer page. The offline Chronicles reader and standalone JOURNAL.html instead put title and prose first, then the pinned original PocketOS SVG crown and exact founder message at the end. The exact ASCII source is available in a collapsed section. STORY.txt is a plain story-first reading edition; JOURNAL.md and JOURNAL.txt remain byte-identical archival editions. The reader escapes contributed text and needs no JavaScript.
 
 Example (the actual fenced crown must contain all 58 original rows):
 
@@ -157,8 +151,7 @@ the app or embedded software. An update can continue the serial as well.
    it without a shared writable story counter. Prior accepted chapters cannot
    be rewritten; delisted apps are excluded from the reader. Same-commit
    chapters are tied, with app ID as the stable display order.
-5. Present a short, spoiler-free, engaging teaser and the complete chapter
-   with the playable preview. Review the story alongside the app; the reader
+5. Present the complete chapter as prose first after build authorization, before lengthy work. Offer it again as standalone reading editions with the playable preview. Review the story alongside the app; the reader
    may request story revisions independently of app revisions.
 
 ### Editorial acceptance checklist
@@ -166,7 +159,7 @@ the app or embedded software. An update can continue the serial as well.
 Before submission, check with the author and, independently, at maintainer
 review:
 
-- [ ] Every chapter begins with the exact Vincent Spark from SPARK.txt and
+- [ ] Every archival chapter begins with the exact Vincent Spark from SPARK.txt and
   the unmodified signed message from FOUNDER_MESSAGE.txt;
   no redraws, missing rows or reader-specific extensions.
 - [ ] Sentences are short and clear, paragraphs breathe, and emphasis and

@@ -59,14 +59,21 @@ def render_template(template, payload=None):
     stage0, raith = load_payload() if payload is None else payload
     # Raw Base64 is intentionally used after build-time decompression: no
     # DecompressionStream requirement, no network fetch, no IndexedDB.
+    sha_fallback = (VENDOR / "sha256.js").read_bytes()
     source = b""" // Portable test transport: exact pinned modules, held only in RAM.
+ """ + sha_fallback + b"""
+ if(!subtle||typeof subtle.digest!=="function")subtle={async digest(algorithm,bytes){
+   if(algorithm!=="SHA-256")throw Error("Unsupported digest algorithm");
+   const hex=sha256(new Uint8Array(bytes));
+   return Uint8Array.from(hex.match(/../g),pair=>parseInt(pair,16));
+ }};
+
  const canonicalStage0 = Uint8Array.from(""" + json.dumps(list(stage0), separators=(",", ":")).encode() + b""");
  const pinnedRaith = Uint8Array.from(atob("<PAYLOAD>"),ch=>ch.charCodeAt(0));
  const verifier=createAtumStore(null,subtle);
  const atum={
    async read(key){
      if(key!=="stage0-v1")throw Error("Unknown portable module: "+key);
-     if(!subtle)throw Error("SHA-256 unavailable; use a compatible HTTPS or local host");
      const hash=Array.from(new Uint8Array(await subtle.digest("SHA-256",canonicalStage0)),x=>x.toString(16).padStart(2,"0")).join("");
      if(hash!=="<STAGE0_SHA256>")throw Error("Stage 0 SHA-256 mismatch");
      return canonicalStage0;
@@ -94,6 +101,8 @@ def render_template(template, payload=None):
     result = replace_once(result,
         b"width:min(100%,533px,max(100px,calc((100vh - 40px)*5/3)));max-width:100%;height:auto;max-height:320px;",
         b"width:min(100%,800px,max(100px,calc((100dvh - 65px)*5/3)));max-width:100%;height:auto;")
+    result = mark_not_started(result)
+    result = bounded_boot(result, b"atumBootModule(null,globalThis.crypto?.subtle,expected,log)")
     # Correct encoding in file viewers and a mobile-friendly viewport.
     return (b'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             b'<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -103,3 +112,21 @@ def render_template(template, payload=None):
             b'button{padding:10px 14px;cursor:pointer;background:#18263c;color:#fff;border:1px solid #536781;border-radius:8px}'
             b'#screen:focus-visible{outline:2px solid #86efac;outline-offset:2px}</style></head><body>\n'
             + result + b"\n</body></html>\n")
+
+def mark_not_started(template):
+    result = replace_once(template, b">BOOTING</span>", b">NOT STARTED</span>")
+    return replace_once(result, b"Waiting for boot</pre>",
+                        b"JavaScript has not started. If this remains visible, use a full browser.</pre>")
+
+def bounded_boot(template, call):
+    old = b"const {bytes:b,instance,bootResult}=await " + call + b";"
+    guarded = call.replace(b",log)", b",msg=>{if(live)log(msg)})")
+    new = (b'log("START | JavaScript running");\n  let timer, live=true;\n'
+           b'  const {bytes:b,instance,bootResult}=await Promise.race([' + guarded +
+           b',new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Boot timed out; use a full browser or portable index.html")),5000)})'
+           b']).finally(()=>{live=false;clearTimeout(timer)});')
+    return replace_once(template, old, new)
+
+def installed_template(template):
+    return bounded_boot(mark_not_started(template),
+                        b"atumBootModule(indexedDB,globalThis.crypto?.subtle,expected,log)")

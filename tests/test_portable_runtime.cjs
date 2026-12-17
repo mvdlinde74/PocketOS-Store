@@ -24,7 +24,7 @@ async function run(code, crypto = webcrypto){
         focus(){},setPointerCapture(){},hasPointerCapture(){return true}};
     }};
     const context = {document,crypto,WebAssembly,Uint8Array,ArrayBuffer,Blob,performance,atob,
-        requestAnimationFrame:fn=>{next=fn}};
+        setTimeout,clearTimeout,requestAnimationFrame:fn=>{next=fn}};
     Object.defineProperty(context,"indexedDB",{get(){throw Error("Storage must not be accessed in portable mode")}});
     Object.defineProperty(context,"fetch",{get(){throw Error("Network must not be accessed in portable mode")}});
     await new vm.Script(code).runInNewContext(context);
@@ -69,13 +69,19 @@ async function main(){
     assert.match(invalidStage.nodes.status.textContent,/FAIL \| Stage 0 SHA-256 mismatch/);
     assert.equal(invalidStage.frames.length,0);
     const unavailable = await run(source,null);
-    assert.match(unavailable.nodes.status.textContent,/FAIL \| SHA-256 unavailable/);
-    assert.equal(unavailable.frames.length,0);
+    assert.match(unavailable.nodes["gpu-state"].textContent,/GPU ACTIVE/);
+    assert.deepEqual(unavailable.frames[0],r.frames[0]);
+    const badFallback = await run(corrupt,null);
+    assert.match(badFallback.nodes.status.textContent,/FAIL \| Module integrity mismatch/);
+    assert.equal(badFallback.frames.length,0);
+    const badStageFallback = await run(stage,null);
+    assert.match(badStageFallback.nodes.status.textContent,/FAIL \| Stage 0 SHA-256 mismatch/);
+    assert.equal(badStageFallback.frames.length,0);
     // A separate fresh context also boots (no prior storage/installation).
     const second = await run(source);
     assert.match(second.nodes["gpu-state"].textContent,/GPU ACTIVE/);
     assert.deepEqual(second.frames[0],r.frames[0]);
-    console.log("PASS | fresh ATUM boot, exact RAITH WASM framebuffer, two rapid taps, keyboard, corrupt/missing crypto fail closed, fresh-context repeat.");
+    console.log("PASS | fresh ATUM boot, exact RAITH WASM framebuffer, two rapid taps, keyboard, corrupt payloads fail closed, no-WebCrypto SHA-256 fallback, fresh-context repeat.");
     console.log("Scope: trusted fixture / Node host only; not a third-party LLM or device acceptance.");
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

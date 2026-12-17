@@ -145,8 +145,10 @@ class ChroniclesTests(unittest.TestCase):
         for page in [out / "index.html", out / "aaa-1.html"]:
             html = page.read_text()
             self.assertEqual(html.count(SPARK), 1)
-            self.assertLess(html.index(SPARK), html.index('class="founder"'))
-            self.assertLess(html.index('class="founder"'), html.index("<h1>"))
+            self.assertLess(html.index("<h1>"), html.index('class="founder"'))
+            self.assertLess(html.index('class="founder"'), html.index(SPARK))
+            self.assertEqual(html.count('<img class="crown"'), 1)
+            self.assertIn("data:image/svg+xml;base64,", html)
             from html import escape
             for line in FOUNDER_MESSAGE.splitlines():
                 if line:
@@ -174,7 +176,7 @@ class ChroniclesTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", result)
         self.assertIn("&lt;img", result)
         self.assertNotIn("<script>", result)
-        self.assertNotIn("<img", result)
+        self.assertEqual(result.count("<img"), 1)  # fixed, pinned crown only
         self.assertIn("default-src", result)
 
 

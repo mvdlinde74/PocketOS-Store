@@ -22,7 +22,13 @@ API, even between animation frames. The original pixel conversion/presenter
 and app block are preserved. The portable adaptation is centralized in
 `tools/portable.py` and only transforms the trusted template before app
 insertion; it is not editable by individual app builders. `installed.html`
-retains the original pinned read-only runner.
+retains the original pinned read-only runner with an explicit initial state and bounded timeout. Local SHA-256 fallback verifies the exact pinned bytes in script-capable viewers that lack WebCrypto; no integrity check is skipped.
 
 See `raith-LICENSE` and `atum-LICENSE`. Any update to trusted modules or
 transport anchors is a separate maintainer PR with tests. No generated WASM.
+
+Original PocketOS crown: byte-for-byte from
+https://github.com/vincentteuben/PocketOS/blob/cfc1e26fa14761c838f048634e39ba8ef393b511/license/crown.svg
+(SHA-256 `3f2e0e81a4b55499dcd92508669c791821bcb7fb3def4c472318f15088b641f6`).
+The reading editions embed this artwork (no network) and its MIT notice
+(vendor/pocketos-LICENSE); canonical ASCII remains in the archived journal.

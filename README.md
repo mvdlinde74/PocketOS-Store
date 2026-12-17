@@ -16,7 +16,7 @@ This is the official, open community catalogue for [PocketOS](https://github.com
 
 **Come for the apps. Stay for the story.**
 
-Every new app brings a new original chapter of the ongoing fictional PocketOS office series. Familiar characters, office chaos, running jokes and evolving storylines connect the apps into one continuing adventure. Read the full chapter with your preview; accepted stories continue the official canon. You never need to buy credits or create an app just to enjoy the series.
+Every new app brings a new original chapter of the ongoing fictional PocketOS office series. Familiar characters, office chaos, running jokes and evolving storylines connect the apps into one continuing adventure. Read the entire chapter directly in chat while the app is being built; accepted stories continue the official canon. You never need to buy credits or create an app just to enjoy the series.
 
 [The Create user journey](CREATE.md) · [The PocketOS Chronicles editorial guide](JOURNAL_FORMAT.md)
 
@@ -46,7 +46,7 @@ python tools/store.py preview examples/lab-tap-grid --output preview
 python -m unittest discover -s tests
 ```
 
-The build produces `dist/catalog.json` and one downloadable HTML preview per approved app. The example produces `preview/lab-tap-grid/index.html`, legacy `installed.html`, `README.txt`, `preview.json` and the fictional `JOURNAL.md`. The default self-contained preview boots the exact verified original ATUM Stage 0 and RAITH ABI 1 from RAM, with no prior runtime installation or database. It uses the unchanged original framebuffer presenter. Open it in a compatible isolated executable browser/host: a static file viewer may not run it. Metadata marks app execution as not run by the builder; the separate trusted-fixture runtime regression is not device or LLM acceptance.
+The build produces `dist/catalog.json` and one downloadable HTML preview per approved app. The example produces `preview/lab-tap-grid/index.html`, legacy `installed.html`, `README.txt`, `preview.json` and the fictional `JOURNAL.md`. The default self-contained preview boots the exact verified original ATUM Stage 0 and RAITH ABI 1 from RAM, with no prior runtime installation or database. It uses the unchanged original framebuffer presenter. Open it in a compatible isolated executable browser/host: a static file viewer may not run it (NOT STARTED, rather than a misleading BOOTING state). The entire episode remains readable even with JavaScript disabled. JOURNAL.html and STORY.txt put the prose first; the canonical Markdown/TXT remain byte-identical, and the rendered reader uses Vincent's exact original crown. Portable SHA-256 verification also works without WebCrypto. Metadata marks app execution as not run by the builder; the separate trusted-fixture runtime regression is not device or LLM acceptance.
 
 The [validation workflow](.github/workflows/validate.yml) generates preview artifacts for review and executes only the pinned maintainer fixture for cold-boot and input regression. See [LLM acceptance](ACCEPTANCE.md) for cross-provider test cases and honest evidence. A public storefront, in-OS Store client integration, native package support and independent browser/device qualification are follow-up work. Do not treat unreviewed PR previews as accepted Store software.
 

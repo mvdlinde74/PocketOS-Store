@@ -37,7 +37,7 @@ The runtime test executes the exact pinned maintainer Tap Grid fixture
 only (not arbitrary submitted apps), real verified ATUM Stage 0 and RAITH
 WASM, with no stored runtime and no network. It verifies the first
 framebuffer, two rapid touch transitions without an intervening animation
-frame, keyboard input, corrupted stage/runtime rejection, missing Web Crypto
+frame, keyboard input, corrupted stage/runtime rejection, a local SHA-256 fallback when WebCrypto is absent,
 diagnostics and repeatability in a fresh host. A PASS does not certify
 Chrome, Safari, physical iPad or any LLM. PocketOS public Boot browser
 regressions are separate: see
@@ -73,13 +73,13 @@ Do not start a paid build without cost transparency and explicit authorization.
    exact self-contained preview should show real `GPU ACTIVE`, verified
    ATUM and RAITH diagnostics, actual game pixels. If inline execution
    cannot run, use a supported private isolated browser URL; document the
-   path. A file viewer frozen at BOOTING, static concept, download-only
+   path. A static file viewer staying at NOT STARTED, a timeout, static concept, download-only
    link or mock renderer is **not** a playable PASS.
 5. Actually play: make two quick distinct taps, use keyboard if available,
    verify one success/game action, reload in another clean permitted
    context and repeat cold boot. Confirm no prior install/prompt, secret
    or persistent runtime writes. Capture the diagnostic and application state.
-6. Review the full fictional journal and teaser. Check Change, Hold and
+6. Review the complete story in the conversation first, and the story-first HTML/TXT editions. Confirm the original rendered crown and exact archival Spark/founder message. Check Change, Hold and
    Accept & submit: rejection/hold never publishes; explicit approval
    submits only a PR from an eligible fork, independent review still
    required. Use a disposable test fork. Do not open a real submission
@@ -106,3 +106,14 @@ Copy for each run; don't invent a date or result.
 Keep readiness separate from native PocketOS Store installation and
 publication. A maintainer can update this matrix only with observed
 evidence, not marketing claims or the fact that a provider exists.
+
+### Story-first and portable viewer regression
+- Archive remains byte-identical; reader title and story precede the pinned
+  original crown and signed message; the complete story must appear in chat
+  before lengthy build/test output.
+- A script-free file view must display NOT STARTED, opening instructions
+  and the full readable story. A script-capable view with no WebCrypto
+  still checks SHA-256 + FNV-1a using the local digest fallback.
+- ECHOSHIFT was separately tested with real ATUM and RAITH binaries in a
+  minimal Node host: twelve levels through pointer events, keyboard,
+  hint/undo/restart/replay. This is not a physical iPad or browser pass.
