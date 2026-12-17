@@ -4,7 +4,7 @@ import shutil
 import tempfile
 import unittest
 
-from tools import store
+from tools import store, portable
 
 class StoreTests(unittest.TestCase):
     def setUp(self):
@@ -22,10 +22,22 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(info["sha256"], store.digest(html))
         before, body = template.split(store.BEGIN)
         _, after = body.split(store.END)
-        self.assertIn(before + store.BEGIN, html)
+        installed = (output / info["installed_preview"]).read_bytes()
+        self.assertEqual(info["installed_preview_sha256"], store.digest(installed))
+        self.assertIn(before + store.BEGIN, installed)
         self.assertIn(b"MIT License", html)
         self.assertIn(b"RAITH runtime license", html)
-        self.assertTrue(html.endswith(store.END + after))
+        self.assertTrue(installed.endswith(store.END + after))
+        self.assertTrue(html.startswith(b"<!doctype html>"))
+        self.assertIn(b"Portable test transport", html)
+        self.assertIn(b"ATUM runtime license", html)
+        self.assertIn(b"refreshInput()", html)
+        source = (self.app / "app.js").read_bytes().rstrip(b"\r\n") + b"\n"
+        self.assertEqual(html.split(store.BEGIN)[1].split(store.END)[0], source)
+        self.assertEqual(installed.split(store.BEGIN)[1].split(store.END)[0], source)
+        presenter_start = b"function present(){"
+        presenter_end = b"let last=performance.now()"
+        self.assertEqual(html.split(presenter_start)[1].split(presenter_end)[0], installed.split(presenter_start)[1].split(presenter_end)[0])
         self.assertIn(b"const app =", html)
         journal = (output / info["journal"]).read_bytes()
         self.assertEqual(journal, (self.app / "JOURNAL.md").read_bytes())
@@ -34,9 +46,43 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(metadata["build_status"], "assembled-syntax-checked")
         self.assertEqual(metadata["runtime_execution"], "not-run")
         self.assertEqual(metadata["sha256"], info["sha256"])
+        self.assertFalse(metadata["runtime"]["runtime_install_required"])
+        self.assertEqual(metadata["runtime"]["raith_sha256"], portable.RAITH_SHA256)
         self.assertTrue((output / info["id"] / "README.txt").is_file())
         self.assertTrue((output / info["id"] / "RAITH-LICENSE").is_file())
+        self.assertTrue((output / info["id"] / "ATUM-LICENSE").is_file())
         self.assertTrue((output / info["id"] / "LICENSE").is_file())
+
+    def test_pinned_payload(self):
+        stage0, raith = portable.load_payload()
+        self.assertEqual(len(stage0), 67)
+        self.assertEqual(len(raith), 57806)
+        self.assertEqual(portable.sha256(stage0), portable.STAGE0_SHA256)
+        self.assertEqual(portable.sha256(raith), portable.RAITH_SHA256)
+
+    def test_corrupt_payload_rejected(self):
+        vendor = self.root / "vendor"
+        shutil.copytree(store.ROOT / "vendor", vendor)
+        bad = vendor / "raith-crown.gz.b64"
+        data = bad.read_bytes()
+        bad.write_bytes(b"A" + data[1:])
+        with self.assertRaisesRegex(ValueError, "payload integrity mismatch"):
+            portable.load_payload(vendor)
+
+    def test_corrupt_stage0_rejected(self):
+        vendor = self.root / "vendor"
+        shutil.copytree(store.ROOT / "vendor", vendor)
+        path = vendor / "atum-stage0.json"
+        data = json.loads(path.read_text())
+        data[0] = 1
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "stage0 integrity mismatch"):
+            portable.load_payload(vendor)
+
+    def test_missing_transport_anchor_rejected(self):
+        template = store.load_template().replace(b"e.llm_keys(mask)}", b"e.llm_keys(mask);}")
+        with self.assertRaisesRegex(ValueError, "transport anchor"):
+            portable.render_template(template)
 
     def test_reject_id_mismatch(self):
         path = self.app / "app.json"

@@ -7,8 +7,8 @@ This is the official, open community catalogue for [PocketOS](https://github.com
 ## Create your first app
 
 1. Ask your LLM: `Create github.com/vincentteuben/PocketOS Make an original falling-block puzzle!`
-2. Review Eline's visual concept and Isis's estimated LLM cost. Say **Hey ho, let's go!** to authorize the build.
-3. The LLM works in **your own fork of this Store**, never in the official OS/runtime repositories. It creates an application branch, builds the preview and writes a new episode of the fictional PocketOS office serial. Review both.
+2. Review Eline's visual concept and Isis's estimated LLM cost. Choose **Build!** (or say **Hey ho, let's go!**) or **Change concept**.
+3. The LLM works in **your own fork of this Store**, never in the official OS/runtime repositories. It creates an application branch, builds a self-contained preview and writes a new episode of the fictional PocketOS office serial. Choose **Play / Test game**; no prior ATUM/RAITH installation is needed. Review both.
 4. Choose **Accept & submit**, **Change** or **Hold**. Explicit acceptance and submission approval authorize a pull request, not a merge. A maintainer reviews code, licensing, runtime compatibility, safety, journal and evidence before merging. Only accepted merged stories become official canon.
 
 ## The PocketOS Chronicles
@@ -45,8 +45,8 @@ python tools/store.py preview examples/lab-tap-grid --output preview
 python -m unittest discover -s tests
 ```
 
-The build produces `dist/catalog.json` and one downloadable HTML preview per approved app. The example produces `preview/lab-tap-grid/index.html`, `README.txt`, `preview.json` and the fictional `JOURNAL.md` next to it. The preview metadata explicitly marks execution as not run by the builder. This is the original pinned RAITH/ATUM app runner with only its application block replaced. It requires the exact compatible RAITH runtime installed on the same permitted origin; no silent runtime install or fallback renderer. A generated HTML file is not proof of successful execution.
+The build produces `dist/catalog.json` and one downloadable HTML preview per approved app. The example produces `preview/lab-tap-grid/index.html`, legacy `installed.html`, `README.txt`, `preview.json` and the fictional `JOURNAL.md`. The default self-contained preview boots the exact verified original ATUM Stage 0 and RAITH ABI 1 from RAM, with no prior runtime installation or database. It uses the unchanged original framebuffer presenter. Open it in a compatible isolated executable browser/host: a static file viewer may not run it. Metadata marks app execution as not run by the builder; the separate trusted-fixture runtime regression is not device or LLM acceptance.
 
-The [validation workflow](.github/workflows/validate.yml) generates preview artifacts for review. A public storefront, in-OS Store client integration, native package support and independent browser/device qualification are follow-up work. Do not treat unreviewed PR previews as accepted Store software.
+The [validation workflow](.github/workflows/validate.yml) generates preview artifacts for review and executes only the pinned maintainer fixture for cold-boot and input regression. See [LLM acceptance](ACCEPTANCE.md) for cross-provider test cases and honest evidence. A public storefront, in-OS Store client integration, native package support and independent browser/device qualification are follow-up work. Do not treat unreviewed PR previews as accepted Store software.
 
-Code is MIT-licensed; see [LICENSE](LICENSE). The original RAITH runner retains its upstream license in [vendor/raith-LICENSE](vendor/raith-LICENSE). Independent app authors retain their own copyright and must provide an MIT license for the v1 catalogue.
+Code is MIT-licensed; see [LICENSE](LICENSE). The original pinned RAITH runner and ATUM payload retain their upstream notices in [vendor/raith-LICENSE](vendor/raith-LICENSE) and [vendor/atum-LICENSE](vendor/atum-LICENSE). Independent app authors retain their own copyright and must provide an MIT license for the v1 catalogue.

@@ -8,6 +8,11 @@ import subprocess
 import sys
 import tempfile
 
+if __package__:
+    from . import portable
+else:
+    import portable
+
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_BLOB = "abbbc84122f19245a7cd92129fade24a96534bcb"
 BEGIN = b"// BEGIN APPLICATION: replace only this block for a new app.\n"
@@ -101,34 +106,49 @@ def syntax_check(html):
 def build_app(directory, output, template):
     m, code, license_text, journal = read_app(directory)
     upstream_license = (ROOT / "vendor" / "raith-LICENSE").read_bytes()
+    atum_license = (ROOT / "vendor" / "atum-LICENSE").read_bytes()
     license_header = b"<!--\nRAITH runtime license:\n" + upstream_license + b"\nApplication license:\n" + license_text.encode("utf-8") + b"\n-->\n"
-    html = license_header + render(template, code)
+    installed_html = license_header + render(template, code)
+    # Adapt only the trusted, hash-checked template; never rewrite app code.
+    portable_template = portable.render_template(template)
+    # Preserve the standards-mode doctype before the license comment.
+    doctype, rest = portable_template.split(b"\n", 1)
+    portable_template = doctype + b"\n<!--\nATUM runtime license:\n" + atum_license + b"\n-->\n" + license_header + rest
+    html = render(portable_template, code)
     syntax_check(html)
+    syntax_check(installed_html)
     target = output / m["id"]
     target.mkdir(parents=True, exist_ok=True)
     (target / "index.html").write_bytes(html)
+    (target / "installed.html").write_bytes(installed_html)
     (target / "LICENSE").write_text(license_text, encoding="utf-8")
-    (target / "RAITH-LICENSE").write_bytes((ROOT / "vendor" / "raith-LICENSE").read_bytes())
-    # Keep the story and both licenses bundled alongside the downloadable HTML.
+    (target / "RAITH-LICENSE").write_bytes(upstream_license)
+    (target / "ATUM-LICENSE").write_bytes(atum_license)
     (target / "JOURNAL.md").write_bytes(journal)
     info = {**m, "preview": f'{m["id"]}/index.html', "sha256": digest(html),
+            "installed_preview": f'{m["id"]}/installed.html',
+            "installed_preview_sha256": digest(installed_html),
+            "runtime": portable.runtime_metadata(),
             "journal": f'{m["id"]}/JOURNAL.md', "journal_sha256": digest(journal)}
     (target / "preview.json").write_text(json.dumps({**info,
         "build_status": "assembled-syntax-checked", "runtime_execution": "not-run"},
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     guide = (f'{m["name"]} v{m["version"]}\n\n'
              'Preview assembled and syntax-checked; the application was NOT run by this builder.\n'
-             'To open index.html, use a supported host with the exact compatible ATUM-managed '
-             'RAITH ABI 1 runtime on the same permitted origin. Run only on a disposable '
-             'separate origin/profile without sensitive data; do not silently install the runtime.\n'
-             'Runtime guidance: https://github.com/vincentteuben/RAITH/blob/57a67d24b465942a884c32b71131ed6974bb009c/llms.txt\n'
-             'Review JOURNAL.md (fiction), preview.json (build status and hashes), and both licenses.\n'
+             'Open index.html in an executable browser/host: it starts the original verified ATUM '
+             'Stage 0 and RAITH ABI 1 from RAM with no prior installation, database or runtime network fetch.\n'
+             'Use a disposable separate origin/profile without sensitive data. HTTPS or loopback '
+             'recommended for SHA-256. A file viewer may not run JavaScript; use an executable '
+             'preview or a private isolated test URL instead.\n'
+             'installed.html is the legacy read-only option for a compatible installed runtime.\n'
+             'Review JOURNAL.md (fiction), preview.json (build status and hashes), and all licenses.\n'
              'Only submit after the user accepts this specific app revision and approves submission.\n')
     (target / "README.txt").write_text(guide, encoding="utf-8")
     return info
 
 def build_catalog(output):
     template = load_template()
+    portable.load_payload()  # Validate pins even for an empty catalogue.
     entries = []
     apps = ROOT / "apps"
     for directory in sorted(apps.iterdir()):
@@ -138,7 +158,7 @@ def build_catalog(output):
     output.mkdir(parents=True, exist_ok=True)
     catalogue = {"schema": 1, "runtime": {"format": "raith-web-v1",
                  "source": "57a67d24b465942a884c32b71131ed6974bb009c",
-                 "template_git_blob": TEMPLATE_BLOB}, "apps": entries}
+                 "template_git_blob": TEMPLATE_BLOB, **portable.runtime_metadata()}, "apps": entries}
     (output / "catalog.json").write_text(json.dumps(catalogue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return catalogue
 

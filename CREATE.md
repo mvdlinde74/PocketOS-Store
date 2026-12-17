@@ -11,10 +11,10 @@ execute the original RAITH runner.
 
 | State | What the user sees | What happens next |
 |---|---|---|
-| Proposal | Eline's single visual concept, the objective, the intended controls, supported target and one Isis cost estimate | No writes or code generation yet. Ask **Build** or **Change**. |
+| Proposal | Eline's single visual concept, the objective, controls, supported target and one Isis cost estimate; **Build!** and **Change concept** controls | No writes or code generation yet. Wait for explicit build approval. |
 | Authorized | “Hey ho, let's go!”, “Push to main!” or **Build** | Verify the user's own fork and create `app/<id>`; never treat this as upstream write permission. |
 | Building | One brief progress update explaining what is being made, with uncertainty if blocked | Build only the approved app and its fictional office chapter. Run available checks; do not install or launch privileged code. |
-| Preview | Actual preview, simple controls, explicit runtime status and one journal teaser | Ask **Accept & submit**, **Change**, or **Hold**. |
+| Preview | One prominent **Play / Test game** action, actual preview, simple controls, explicit runtime status and one journal teaser | Let the user play first. Offer **Accept & submit**, **Change**, or **Hold** after the candidate is available. |
 | Accepted by author | The accepted version and commit, known limitations and the journal | With explicit submission approval, open a PR from their own fork. The PR is not Store acceptance. |
 | Under review | PR link and evidence/check status | Independent maintainer reviews source, capabilities, license, journal and runtime evidence; no automatic merge. |
 | Listed | A maintainer merged the exact app on official main | Catalogue eligibility only; public deployment, download and native integration are separate. |
@@ -28,6 +28,11 @@ Never ask them to choose ten settings before proposing a sensible default;
 ask only for a missing requirement that materially changes the proposal.
 
 ## Proposal card
+
+Use the host’s real clickable reply buttons when available: **Build!** and
+**Change concept**. Each must perform its advertised conversation action. If
+the host has no reply controls, provide the two equivalent short reply phrases.
+Do not add an extra confirmation after the user has explicitly chosen Build.
 
 **Eline** — one original visual concept. Show an actual concept render if
 supported by the host; otherwise use a clearly labelled text concept or
@@ -57,17 +62,39 @@ ask before proceeding. No background spending.
 
 ## First playable preview
 
-Keep the preview output small: app name/version, actual preview link or
-supported execution handoff, one-line keyboard/touch controls and honest
-qualification status. Point to the included `README.txt` for opening the
-preview, `preview.json` for the SHA-256 and machine-readable build status,
-and `JOURNAL.md` for the complete chapter. Do not imply that a static
-concept, downloaded HTML, syntax check, or checksum proves execution.
+Keep the preview output small: app name/version, one prominent **Play / Test
+game** action pointing to the actual playable preview, one-line keyboard/touch
+controls and honest qualification status. A button must open a real executable
+preview, not a static mockup or a download that cannot execute scripts.
 
-Use a disposable separate origin/profile and the exact compatible
-ATUM-managed RAITH runtime, provisioned only with explicit permission.
-Never run untrusted app JavaScript with privileged credentials or access
-to real user data. See [SECURITY.md](SECURITY.md).
+The default Store builder now generates a self-contained `index.html`.
+It includes the pinned, verified ATUM Stage 0 and RAITH ABI 1 WASM, boots
+from RAM without IndexedDB, an installer, or a runtime network fetch, and
+uses the original RAITH framebuffer/presenter. The unchanged legacy
+read-only runtime route is available as `installed.html`, never required
+for the normal Create journey. Do not have the LLM reproduce/truncate the
+runtime bytes; transfer the actual built file.
+
+Prefer an executable isolated in-chat artifact when the host really
+supports WebAssembly and Web Crypto. If it does not, offer one direct
+link to a private, separate-origin executable browser preview where the
+user authorized private testing and the host provides such a facility.
+A provider's sign-in gate may still apply; disclose it. When neither is
+available, deliver the exact self-contained file with opening instructions
+(HTTPS or loopback browser, not a non-executing file viewer). Do not
+mislabel a download as an instant launch or silently publish the app.
+
+Run only on a disposable separate origin/profile, without unrelated
+authenticated sessions, repository credentials, secrets or real user data.
+No privileged bridge. The exact runtime integrity and real first framebuffer
+must be tested in the host before saying it ran; a user-reported play test is
+evidence of that specific host/device only. See [SECURITY.md](SECURITY.md).
+
+Point to `README.txt` for opening instructions, `preview.json` for hashes
+and build status, and `JOURNAL.md` for the full chapter. No claims of
+publication, native installation, or independent approval. Keep the **Play**,
+**Change**, and **Hold** actions accessible; ask for explicit **Accept &
+submit** after the candidate has been tried. See [LLM acceptance](ACCEPTANCE.md).
 
 ### When something is unavailable
 
@@ -76,10 +103,10 @@ to real user data. See [SECURITY.md](SECURITY.md).
 - **Unsupported camera, audio, filesystem, network or native request:**
   explain the current v1 drawing/input limit and propose an achievable
   alternative or wait for a qualified capability path.
-- **Real runtime missing, boot error or host cannot execute HTML:**
-  offer the exact generated preview file and upstream runtime guidance;
-  mark **not run**, not PASS. Do not silently install, invent WASM or swap
-  in Canvas or another renderer.
+- **Boot error or host cannot execute HTML:** use the exact bundled preview
+  in a compatible private browser, if available; expose real diagnostics and
+  mark that host **not run** or **failed**. Do not install a runtime merely to
+  play, invent WASM or swap in Canvas or another renderer.
 - **Validation error:** show the actionable error, fix the candidate
   without changing upstream infrastructure, then run checks again.
 - **User rejects or pauses:** no PR, official catalogue entry or public
