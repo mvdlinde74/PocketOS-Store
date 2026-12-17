@@ -8,11 +8,31 @@ It is not a second application renderer or a claim that every LLM host can
 execute the original RAITH runner.
 
 ## Before the proposal: verify source access
-A cold chat may not retrieve a bare repository URL. Read the actual Store
+A cold chat may interpret "Create github.com/..." as a request to create a new repository, without retrieving the existing source. In an unconfigured chat, prefer this explicit entry command:
+```text
+Read https://raw.githubusercontent.com/vincentteuben/PocketOS-Store/main/llms.txt and create a simple calculator for PocketOS.
+```
+Replace only the app idea. This is a retrieval-first alternative, not a
+claim that the literal shorthand works everywhere.
+
+**Vanilla host source ladder (no custom skill or account configuration required):**
+1. Use available web/repository read tools to fetch the actual raw entry and
+   the linked documents. A successful web fetch is not sandbox network egress.
+2. Before claiming a real build, obtain the exact official source ZIP or
+   tracked files in the code execution workspace, using supported actual file
+   transfer or a sandbox download of the official archive. Record the source
+   revision and verify the builder's pinned runtime integrities. No credentials,
+   model transcription of runtime bytes, or fabricated source.
+3. If web fetch is available but the sandbox cannot retrieve files, report
+   the specific transport limitation. If the official [Browser Preview Lab handoff](BROWSER_PREVIEW.md) is deployed and verified, use actual public text specifications and the isolated draft route without a ZIP. Do not claim a Store build or validation. If neither route can be used, offer the official ZIP attachment. A custom skill is never required.
+4. Distinguish source access, local build, actual preview execution, and
+   publication. The user's Create command does not authorize upstream writes.
+
+Read the actual Store
 files (from official repository tools, browser retrieval, or a user-attached
 official source archive) before treating a request as PocketOS Create.
 Show the actual source revision if known; otherwise mark attachment
-provenance unverified. If blocked, ask the user to attach the
+provenance unverified. If document access and the alternate verified handoff are blocked, ask the user to attach the
 [official Store source ZIP](https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip).
 If the host cannot read/extract it either, stop and say why. Do not generate
 a standalone simulator, raylib project, alternative renderer or unrelated
