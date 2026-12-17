@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PocketOS · Preview Lab</title>
+<style>body{margin:0;background:#eef2f6;color:#17283b;font:16px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:20px}h1{font-size:26px;margin:12px 0}p{line-height:1.5}button{background:#1764ad;color:white;padding:12px 20px;font:inherit;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.5;cursor:default}#stop{background:#475569}textarea{width:100%;box-sizing:border-box;font:13px monospace;min-height:110px;padding:12px;border:1px solid #aebacc;border-radius:8px;background:white}iframe{display:block;border:0;width:100%;height:clamp(280px,calc(60vw + 90px),600px);background:#090b0e;border-radius:8px;margin:12px 0}#error{color:#a12727}summary{cursor:pointer}small{display:block;margin:10px 0;color:#46556a}button{margin:6px 6px 6px 0}</style></head>
+<body><main>
+<h1>PocketOS Preview Lab</h1>
+<p>Run a locally generated RAITH app with the official pinned ATUM and RAITH binaries. No installation, account, upload or repository write.</p>
+<details id="source-panel" open><summary>Review application source (app.js)</summary>
+<label for="source">Paste RAITH application JavaScript or open a link containing it.</label>
+<textarea id="source" spellcheck="false" autocomplete="off"></textarea>
+</details>
+<small>Only run code you trust. Drafts are not Store validation or acceptance. Links can contain the app source in browser history; never include private data or secrets.</small>
+<button id="run" disabled>Run preview</button><button id="stop" disabled>Stop</button>
+<button id="sample">Load Tap Grid example</button>
+<p id="error" role="status"></p><div id="mount"></div>
+<small>Runtime: ATUM stage 0 · RAITH ABI 1 · 800 × 480 RGB565. The app runs in a disposable sandboxed frame and worker, not in the host page. Close or stop the preview to discard it.</small>
+<details><summary>Runtime licenses</summary><pre id="licenses"></pre></details>
+</main><script>
+"use strict";
+const source=document.getElementById("source"),panel=document.getElementById("source-panel"),mount=document.getElementById("mount");
+const run=document.getElementById("run"),stop=document.getElementById("stop"),error=document.getElementById("error");
+const MAX=131072,LINK_MAX=12288;
+const decode=s=>new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0)));
+function b64(bytes){let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);}
+const island=decode("__ISLAND__"),sample=decode("__SAMPLE__");
+document.getElementById("licenses").textContent=decode("__LICENSES__");
+function validation(){
+ const s=source.value,bytes=new TextEncoder().encode(s);
+ if(!s.trim()||bytes.length>MAX||s.includes("\0")||/<\s*\/?\s*script\b/i.test(s)||/BEGIN APPLICATION|END APPLICATION/.test(s))return "Enter valid RAITH app.js (up to 128 KiB; no script tags).";
+ return "";
+}
+function change(){const message=validation();run.disabled=!!message;error.textContent=source.value?message:"";}
+function halt(){mount.replaceChildren();stop.disabled=true;change();}
+run.onclick=()=>{
+ const message=validation();if(message){error.textContent=message;return;}
+ halt();
+ const frame=document.createElement("iframe");
+ frame.title="Isolated RAITH preview";frame.setAttribute("sandbox","allow-scripts");
+ frame.setAttribute("referrerpolicy","no-referrer");
+ frame.srcdoc=island.replace("__APP_SOURCE__",b64(new TextEncoder().encode(source.value)));
+ mount.appendChild(frame);stop.disabled=false;run.disabled=true;panel.open=false;
+};
+stop.onclick=halt;
+source.oninput=()=>{halt();panel.open=true;};
+document.getElementById("sample").onclick=()=>{halt();source.value=sample;panel.open=true;change();};
+try{
+ if(location.hash){
+  const payload=location.hash.match(/^#app=([A-Za-z0-9_-]+)$/)?.[1];
+  if(!payload||payload.length>Math.ceil(LINK_MAX*4/3))throw Error("Invalid or oversized link; paste app.js instead.");
+  source.value=decode(payload.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(payload.length/4)*4,"="));
+  if(new TextEncoder().encode(source.value).length>LINK_MAX)throw Error("Link too large; paste app.js instead.");
+  change();
+  // Clear the fragment from this history entry when opened; links may still be logged by the chat provider.
+  history.replaceState(null,"",location.pathname+location.search);
+ }
+}catch(e){source.value="";change();error.textContent=String(e.message);}
+</script></body></html>

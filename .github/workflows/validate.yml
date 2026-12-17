@@ -35,3 +35,19 @@ jobs:
           path: chronicles/
           retention-days: 7
           if-no-files-found: error
+  browser-handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 tools/browser_preview.py --output site/create/index.html
+      - name: Install pinned browser runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/store-browser" --no-audit --no-fund --save-exact playwright@1.51.1
+          "$RUNNER_TEMP/store-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Chromium (trusted fixture and isolation probes only)
+        run: NODE_PATH="$RUNNER_TEMP/store-browser/node_modules" node tests/test_browser_preview.cjs site/create/index.html chromium
+      - name: WebKit mobile (trusted fixture and isolation probes only)
+        run: NODE_PATH="$RUNNER_TEMP/store-browser/node_modules" node tests/test_browser_preview.cjs site/create/index.html webkit

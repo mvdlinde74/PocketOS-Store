@@ -24,8 +24,7 @@ claim that the literal shorthand works everywhere.
    revision and verify the builder's pinned runtime integrities. No credentials,
    model transcription of runtime bytes, or fabricated source.
 3. If web fetch is available but the sandbox cannot retrieve files, report
-   the specific transport limitation and ask for the official ZIP attachment.
-   A custom skill is optional convenience only, not a required vanilla route.
+   the specific transport limitation. If the official [Browser Preview Lab handoff](BROWSER_PREVIEW.md) is deployed and verified, use actual public text specifications and the isolated draft route without a ZIP. Do not claim a Store build or validation. If neither route can be used, offer the official ZIP attachment. A custom skill is never required.
 4. Distinguish source access, local build, actual preview execution, and
    publication. The user's Create command does not authorize upstream writes.
 
@@ -33,7 +32,7 @@ Read the actual Store
 files (from official repository tools, browser retrieval, or a user-attached
 official source archive) before treating a request as PocketOS Create.
 Show the actual source revision if known; otherwise mark attachment
-provenance unverified. If blocked, ask the user to attach the
+provenance unverified. If document access and the alternate verified handoff are blocked, ask the user to attach the
 [official Store source ZIP](https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip).
 If the host cannot read/extract it either, stop and say why. Do not generate
 a standalone simulator, raylib project, alternative renderer or unrelated

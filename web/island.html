@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;background:#090b0e;color:#b5ac99;font:13px monospace}canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;touch-action:none}canvas:focus-visible{outline:2px solid #86efac;outline-offset:-2px}#state{min-height:1.5em;color:#86efac}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto}</style>
+</head><body>
+<canvas id="screen" width="800" height="480" tabindex="0" aria-label="Interactive RAITH framebuffer"></canvas>
+<div>RAITH · ABI 1 · RGB565 <span id="state" role="status">NOT STARTED</span></div>
+<details><summary>Boot diagnostics (draft, not certification)</summary><pre id="status"></pre></details>
+<script>
+"use strict";
+const c=document.getElementById("screen"), ctx=c.getContext("2d",{alpha:false});
+const state=document.getElementById("state"),status=document.getElementById("status");
+let worker=null,timer=null,hadFrame=false;
+function stop(reason){clearTimeout(timer);if(worker)worker.terminate();worker=null;state.textContent=reason;}
+function decode(s){return new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0)));}
+try{
+  const runtime=decode("__WORKER_PREFIX__"),tail=decode("__WORKER_SUFFIX__"),app=decode("__APP_SOURCE__");
+  const url=URL.createObjectURL(new Blob([runtime,app,"\n",tail],{type:"text/javascript"}));
+  try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+  timer=setTimeout(()=>stop("BOOT TIMEOUT"),8000);
+  worker.onerror=()=>stop("BOOT / APP FAILED");
+  worker.onmessage=({data:m})=>{
+    if(!m||typeof m!=="object")return;
+    if(m.type==="frame"&&m.pixels instanceof ArrayBuffer&&m.pixels.byteLength===800*480*4){
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(m.pixels),800,480),0,0);
+      if(!hadFrame){hadFrame=true;clearTimeout(timer);}
+    }else if(m.type==="gpu-state"&&typeof m.value==="string"){
+      state.textContent=m.value.slice(0,160);
+      if(m.value==="BOOT / APP FAILED")clearTimeout(timer);
+    }else if(m.type==="status"&&typeof m.value==="string")status.textContent=m.value.slice(0,4096);
+  };
+}catch(err){stop("WORKER START FAILED");status.textContent=String(err);}
+function send(m){worker?.postMessage(m);}
+for(const ev of ["keydown","keyup"])c.addEventListener(ev,e=>{
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space","Enter"].includes(e.code)){e.preventDefault();send({type:"key",code:e.code,down:ev==="keydown"});}
+});
+c.addEventListener("blur",()=>send({type:"blur"}));
+for(const phase of ["down","move","up","cancel"])c.addEventListener("pointer"+phase,e=>{
+  if(phase==="down"){c.focus();c.setPointerCapture(e.pointerId);}
+  if(phase==="move"&&!c.hasPointerCapture(e.pointerId))return;
+  const r=c.getBoundingClientRect();
+  if(r.width&&r.height)send({type:"pointer",phase,id:e.pointerId,x:Math.floor((e.clientX-r.left)*800/r.width),y:Math.floor((e.clientY-r.top)*480/r.height)});
+});
+c.addEventListener("lostpointercapture",e=>send({type:"pointer",phase:"cancel",id:e.pointerId,x:0,y:0}));
+window.addEventListener("pagehide",()=>stop("STOPPED"));
+</script></body></html>
