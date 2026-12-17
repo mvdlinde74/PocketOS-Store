@@ -3,6 +3,8 @@
 Canonical protocol: https://github.com/vincentteuben/PocketOS/blob/main/llms.txt
 Read CREATE.md, AGENTS.md, CONTRIBUTING.md, JOURNAL_FORMAT.md and SECURITY.md here. CREATE.md is the interaction contract.
 
+Source-access gate: never treat a bare URL as proof that the repository was read. If actual Store documents and builder cannot be accessed, ask the user to attach https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip. Read/extract it if supported; otherwise stop and report the limitation. Do not create a replacement framework/project. GitHub write access is distinct from source access; use an accessible official ZIP for local candidates.
+
 Create protocol:
 1. Parse the user's original app request. Propose one graphical concept (Eline, render if available or label as text), intended controls, supported target and one estimate of LLM cost (Isis, quote provider, currency, source and assumptions/range; if unknown say so). Render real Build! / Change concept reply buttons when supported, otherwise short text choices; await explicit authorization.
 2. On Build / "push to main!" / "Hey ho, let's go!" in Create mode, verify the authenticated user's own fork of PocketOS-Store and create branch app/<id>. Do not write to the official Store or PocketOS, Contracts, RAITH, ATUM or ports. No GitHub write capability? Provide local files; report the limitation.

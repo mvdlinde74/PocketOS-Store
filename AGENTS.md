@@ -2,6 +2,7 @@
 
 Read [llms.txt](llms.txt), [CREATE.md](CREATE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [JOURNAL_FORMAT.md](JOURNAL_FORMAT.md) and [SECURITY.md](SECURITY.md) before generating, changing or publishing an application.
 
+* Source access comes first. If the actual Store files are unavailable, request the official source ZIP (https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip); if the host cannot read it, stop. Do not generate a substitute framework/project. A local candidate from readable source needs no write permission.
 * Boot is read-only. Never install, modify or replace ATUM, RAITH or PocketOS during an ordinary launch.
 * Create starts with Eline's one visual concept and Isis's one provider-dependent cost estimate (currency, assumptions and uncertainty). Do not produce code or mutate Git until the user approves that plan.
 * Follow the one-decision-at-a-time Create state machine in CREATE.md. Show one proposed design and cost with Build! / Change concept actions before asking permission; distinguish concept, assembly/syntax validation, actual runtime acceptance, submission and maintainer acceptance.

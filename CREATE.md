@@ -7,6 +7,20 @@ This is the host-independent interaction contract for
 It is not a second application renderer or a claim that every LLM host can
 execute the original RAITH runner.
 
+## Before the proposal: verify source access
+A cold chat may not retrieve a bare repository URL. Read the actual Store
+files (from official repository tools, browser retrieval, or a user-attached
+official source archive) before treating a request as PocketOS Create.
+Show the actual source revision if known; otherwise mark attachment
+provenance unverified. If blocked, ask the user to attach the
+[official Store source ZIP](https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip).
+If the host cannot read/extract it either, stop and say why. Do not generate
+a standalone simulator, raylib project, alternative renderer or unrelated
+repository. No GitHub write access is separate: an accessible archive can
+be used locally with Python 3 and Node.js; no fork/PR is claimed.
+Use the [portable Create instructions](https://github.com/vincentteuben/PocketOS/blob/main/doc/create-handoff.txt)
+if the assistant does not discover the protocol from the short command.
+
 ## The conversation
 
 | State | What the user sees | What happens next |

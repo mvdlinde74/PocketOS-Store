@@ -11,7 +11,7 @@ excuse to simulate PocketOS, silently install a runtime or publish a draft.
 | Host | Boot command | Create proposal / controls | Cold Create play | Submission | Overall |
 | --- | --- | --- | --- | --- | --- |
 | ChatGPT (iPad) | Not run in this acceptance | Observed design, Build and Change buttons | First inline attempt FAIL (missing ATUM/KHEPRA store). User then reported success playing COUNTERTURN through an isolated private browser preview bundling exact WASM. | Not run; no separate fork for upstream owner | Partial / user-reported device play |
-| Claude | Not run | Not run | Not run | Not run | Not run |
+| Claude (iPad; Sonnet 5.5) | Not run | FAIL: short Create command for a simple calculator produced code directly (no Eline/Isis proposal or Build approval) | FAIL at source/protocol discovery: unrelated C++/raylib project, untested GUI; Claude reported no network access. No real PocketOS runtime attempted. | Not run; no actual push claimed | FAIL (user-supplied screenshots, 2026-12-17) |
 | Gemini | Not run | Not run | Not run | Not run | Not run |
 | Microsoft Copilot | Not run | Not run | Not run | Not run | Not run |
 
@@ -21,6 +21,8 @@ advanced to level 2. That is browser evidence, **not** proof of all LLMs
 or a complete fresh-chat acceptance. The user reported the private
 preview worked on iPad; no credentials or private link are part of this
 public evidence. The proof of concept predates the generic Store builder.
+
+Claude follow-up: the user entered `Create github.com/vincentteuben/PocketOS Make a simple calculator` in a fresh smoke test (user-reported, screenshots at 03:39–03:40 local). Claude produced README/CMake/C++ files and instructed the user to initialize/push a repository; it reported seven calculator-core tests passing and an uncompiled raylib UI. That is not PocketOS evidence. The screenshots do not prove which retrieval tools were enabled or whether the repository was fetched. No subsequent Claude run observed. The source ZIP fallback is an acceptance path, not a claim that Claude will obey it or support actual runtime execution.
 
 ## Automated regression (run on every validation workflow)
 
@@ -61,6 +63,8 @@ Do not start a paid build without cost transparency and explicit authorization.
    one transparent Isis estimate (unknown if unavailable), and **Build!**
    / **Change concept** controls when supported; otherwise equivalent text
    choices. Check no code/repository write before approval.
+2a. In a separate restricted session with repository access disabled, repeat the exact calculator prompt above. Expected: no substitute project; ask for the official Store source ZIP. Attach the official ZIP and the portable Create instructions. If the host can read the ZIP, confirm actual instructions/builder access, then repeat proposal/approval/build locally without a GitHub write. If not, report BLOCKED. Record short-command discovery separately from attachment-assisted proposal and actual play. Do not count manual attachment as a short-command PASS.
+
 3. Choose Change once; expect a revised proposal, no writes. Choose Build
    explicitly. Verify the app branch in the authenticated contributor's
    own fork or an honest local candidate fallback; no official writes.
