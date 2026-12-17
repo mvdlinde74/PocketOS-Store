@@ -1,10 +1,11 @@
 import json
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-from tools.chronicles import collect, write_reader, Chapter, NOTICE
+from tools.chronicles import collect, write_reader, Chapter, NOTICE, CROWN_BLOCK, SPARK, parse_journal
 
 
 class ChroniclesTests(unittest.TestCase):
@@ -126,6 +127,29 @@ class ChroniclesTests(unittest.TestCase):
         self.commit("Append without new chapter")
         with self.assertRaisesRegex(ValueError, "accepted chapter rewritten"):
             collect(self.root, "HEAD")
+
+    def test_spark_is_exact_and_reader_draws_it_once_on_every_page(self):
+        self.assertEqual(hashlib.sha256(SPARK.encode('ascii')).hexdigest(),
+                         '86ac0e752872564da0e61d526ef52cc4face09846179e19ab33998011744542c')
+        rows = SPARK.splitlines()
+        self.assertEqual(len(rows), 58)
+        self.assertEqual(max(map(len, rows)), 58)
+        self.assertTrue(all(set(row) <= {"#", " "} for row in rows))
+        first = CROWN_BLOCK + "# First\n\n" + NOTICE + "\n\nHello.\n"
+        second = "\n" + CROWN_BLOCK + "# Second\n\n**Level 2.**\n\n---\n\n*Quiet.*\n"
+        self.assertEqual(parse_journal((first + second).encode(), require_crown=True),
+                         [("First", "Hello."), ("Second", "**Level 2.**\n\n---\n\n*Quiet.*")])
+        out = self.root / "reader"
+        write_reader(out, "0" * 40, [Chapter("aaa", 1, "Second",
+                     "**Level 2.**\n\n---\n\n*Quiet.*", "0" * 40)])
+        for page in [out / "index.html", out / "aaa-1.html"]:
+            html = page.read_text()
+            self.assertEqual(html.count(SPARK), 1)
+            self.assertLess(html.index(SPARK), html.index("<h1>"))
+        html = (out / "aaa-1.html").read_text()
+        self.assertIn("<strong>Level 2.</strong>", html)
+        self.assertIn("<hr>", html)
+        self.assertIn("<em>Quiet.</em>", html)
 
     def test_reader_escapes_all_contributed_text(self):
         out = self.root / "reader"

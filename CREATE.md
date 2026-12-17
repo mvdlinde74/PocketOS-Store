@@ -61,7 +61,10 @@ Keep the preview output small: app name/version, actual preview link or
 supported execution handoff, one-line keyboard/touch controls and honest
 qualification status. Point to the included `README.txt` for opening the
 preview, `preview.json` for the SHA-256 and machine-readable build status,
-and `JOURNAL.md` for the complete chapter. Do not imply that a static
+and `JOURNAL.md` for the complete chapter. Offer a byte-identical `.txt`
+copy as a viewer-independent fallback, and present the complete chapter
+inline on request or if the file viewer fails. Never ask the reader to
+retry a broken viewer as the only option. Do not imply that a static
 concept, downloaded HTML, syntax check, or checksum proves execution.
 
 Use a disposable separate origin/profile and the exact compatible
@@ -101,6 +104,9 @@ build authorization, and offer it with the preview. Storytelling is
 part of the pleasure, not a substitute for engineering or evidence.
 
 - Read [the established fictional team](https://github.com/vincentteuben/PocketOS/blob/main/doc/TEAM.md) (when available; otherwise use the public project team description) and a bounded sample (e.g. three) of the latest accepted Store stories in chronological official PR merge/commit order, oldest of that sample first, not alphabetical app ID. Maintain character voices, the existing setting, consequences and a thread that the next episode can continue. For simultaneous submissions that did not have access to each other, write parallel/interleaved scenes, not an invented episode sequence. Do not assign a new shared mutable index. If an earlier story or chronology is unavailable, state that rather than invent its content.
+- Begin every chapter with Vincent's exact fenced ASCII crown from
+  [SPARK.txt](SPARK.txt). Eline verifies the design, CP guards the original,
+  and Senta checks clear short sentences, brief paragraphs and plain Markdown.
 - Write a short, genuinely enjoyable chapter (roughly 500–900 words by
   default; a shorter, stronger story is welcome) with scene-setting,
   natural dialogue, absurd office humour, a small turning point or

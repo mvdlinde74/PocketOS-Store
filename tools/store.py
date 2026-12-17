@@ -8,6 +8,11 @@ import subprocess
 import sys
 import tempfile
 
+if __package__:
+    from .chronicles import parse_journal
+else:
+    from chronicles import parse_journal
+
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_BLOB = "abbbc84122f19245a7cd92129fade24a96534bcb"
 BEGIN = b"// BEGIN APPLICATION: replace only this block for a new app.\n"
@@ -68,13 +73,9 @@ def read_app(directory):
         raise ValueError("Missing or oversized journal")
     journal = journal_path.read_bytes()
     journal_text = journal.decode("utf-8")
-    journal_lines = journal_text.splitlines()
-    if not journal_lines or not re.fullmatch(r"# \S.*", journal_lines[0]):
-        raise ValueError("Journal must begin with a chapter title")
-    body = [line.strip() for line in journal_lines[1:] if line.strip()]
-    if len(body) < 2 or body[0] != JOURNAL_NOTICE:
-        raise ValueError("Journal requires fiction notice and a story")
-    if any(ord(c) < 32 and c not in "\r\n\t" for c in journal_text) or re.search(r"<|>|https?://|!\[|\]\(", "\n".join(body[1:]), re.I):
+    chapters = parse_journal(journal, require_crown=True)
+    bodies = "\n".join(body for _, body in chapters)
+    if any(ord(c) < 32 and c not in "\r\n\t" for c in journal_text) or re.search(r"<|>|https?://|!\[|\]\(", bodies, re.I):
         raise ValueError("Journal must use plain Markdown prose without raw HTML, URLs, links or images")
     return m, code, license_text, journal
 
@@ -111,8 +112,10 @@ def build_app(directory, output, template):
     (target / "RAITH-LICENSE").write_bytes((ROOT / "vendor" / "raith-LICENSE").read_bytes())
     # Keep the story and both licenses bundled alongside the downloadable HTML.
     (target / "JOURNAL.md").write_bytes(journal)
+    (target / "JOURNAL.txt").write_bytes(journal)
     info = {**m, "preview": f'{m["id"]}/index.html', "sha256": digest(html),
-            "journal": f'{m["id"]}/JOURNAL.md', "journal_sha256": digest(journal)}
+            "journal": f'{m["id"]}/JOURNAL.md', "journal_text": f'{m["id"]}/JOURNAL.txt',
+            "journal_sha256": digest(journal)}
     (target / "preview.json").write_text(json.dumps({**info,
         "build_status": "assembled-syntax-checked", "runtime_execution": "not-run"},
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -122,7 +125,7 @@ def build_app(directory, output, template):
              'RAITH ABI 1 runtime on the same permitted origin. Run only on a disposable '
              'separate origin/profile without sensitive data; do not silently install the runtime.\n'
              'Runtime guidance: https://github.com/vincentteuben/RAITH/blob/57a67d24b465942a884c32b71131ed6974bb009c/llms.txt\n'
-             'Review JOURNAL.md (fiction), preview.json (build status and hashes), and both licenses.\n'
+             'Review JOURNAL.md (fiction; identical JOURNAL.txt fallback), preview.json (build status and hashes), and both licenses.\n'
              'Only submit after the user accepts this specific app revision and approves submission.\n')
     (target / "README.txt").write_text(guide, encoding="utf-8")
     return info

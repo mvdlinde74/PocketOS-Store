@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from tools import store
+from tools.chronicles import CROWN_BLOCK
 
 class StoreTests(unittest.TestCase):
     def setUp(self):
@@ -30,6 +31,7 @@ class StoreTests(unittest.TestCase):
         journal = (output / info["journal"]).read_bytes()
         self.assertEqual(journal, (self.app / "JOURNAL.md").read_bytes())
         self.assertEqual(info["journal_sha256"], store.digest(journal))
+        self.assertEqual((output / info["journal_text"]).read_bytes(), journal)
         metadata = json.loads((output / info["id"] / "preview.json").read_text(encoding="utf-8"))
         self.assertEqual(metadata["build_status"], "assembled-syntax-checked")
         self.assertEqual(metadata["runtime_execution"], "not-run")
@@ -67,12 +69,28 @@ class StoreTests(unittest.TestCase):
             store.read_app(self.app)
 
     def test_reject_active_journal_markup(self):
-        (self.app / "JOURNAL.md").write_text("# Chapter\n" + store.JOURNAL_NOTICE + "\n<img src=x>\n", encoding="utf-8")
+        (self.app / "JOURNAL.md").write_text(CROWN_BLOCK + "# Chapter\n" + store.JOURNAL_NOTICE + "\n<img src=x>\n", encoding="utf-8")
         with self.assertRaises(ValueError):
             store.read_app(self.app)
 
     def test_reject_oversized_journal(self):
         (self.app / "JOURNAL.md").write_text("# Chapter\n" + store.JOURNAL_NOTICE + "\n" + "x" * store.JOURNAL_MAX_BYTES, encoding="utf-8")
+        with self.assertRaises(ValueError):
+            store.read_app(self.app)
+
+    def test_exact_crown_required_for_every_chapter(self):
+        path = self.app / "JOURNAL.md"
+        original = path.read_text(encoding="utf-8")
+        self.assertTrue(original.startswith(CROWN_BLOCK))
+        path.write_text(original[len(CROWN_BLOCK):], encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "exact SPARK"):
+            store.read_app(self.app)
+        path.write_text(original + "\n# Next\n\nNew scene.\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "exact SPARK"):
+            store.read_app(self.app)
+        path.write_text(original + "\n" + CROWN_BLOCK + "# Next\n\nNew scene.\n", encoding="utf-8")
+        store.read_app(self.app)
+        path.write_text(original.replace("#", " ", 1), encoding="utf-8")
         with self.assertRaises(ValueError):
             store.read_app(self.app)
 
