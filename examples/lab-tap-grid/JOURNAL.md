@@ -59,6 +59,18 @@
                                 #
 ```
 
+---
+
+Let’s create the future of personal computing together!
+
+You just made PocketOS a little bit more personal!
+
+Thank you so much!
+
+Vincent Teuben.
+
+---
+
 # The Great Tile Incident
 
 > Fictional office story — not a test or release report.

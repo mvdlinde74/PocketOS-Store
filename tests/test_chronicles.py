@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tools.chronicles import collect, write_reader, Chapter, NOTICE, CROWN_BLOCK, SPARK, parse_journal
+from tools.chronicles import collect, write_reader, Chapter, NOTICE, CROWN_BLOCK, SPARK, FOUNDER_MESSAGE, SPARK_HEADER, parse_journal
 
 
 class ChroniclesTests(unittest.TestCase):
@@ -135,8 +135,8 @@ class ChroniclesTests(unittest.TestCase):
         self.assertEqual(len(rows), 58)
         self.assertEqual(max(map(len, rows)), 58)
         self.assertTrue(all(set(row) <= {"#", " "} for row in rows))
-        first = CROWN_BLOCK + "# First\n\n" + NOTICE + "\n\nHello.\n"
-        second = "\n" + CROWN_BLOCK + "# Second\n\n**Level 2.**\n\n---\n\n*Quiet.*\n"
+        first = SPARK_HEADER + "# First\n\n" + NOTICE + "\n\nHello.\n"
+        second = "\n" + SPARK_HEADER + "# Second\n\n**Level 2.**\n\n---\n\n*Quiet.*\n"
         self.assertEqual(parse_journal((first + second).encode(), require_crown=True),
                          [("First", "Hello."), ("Second", "**Level 2.**\n\n---\n\n*Quiet.*")])
         out = self.root / "reader"
@@ -145,11 +145,26 @@ class ChroniclesTests(unittest.TestCase):
         for page in [out / "index.html", out / "aaa-1.html"]:
             html = page.read_text()
             self.assertEqual(html.count(SPARK), 1)
-            self.assertLess(html.index(SPARK), html.index("<h1>"))
+            self.assertLess(html.index(SPARK), html.index('class="founder"'))
+            self.assertLess(html.index('class="founder"'), html.index("<h1>"))
+            from html import escape
+            for line in FOUNDER_MESSAGE.splitlines():
+                if line:
+                    self.assertEqual(html.count(escape(line)), 1)
         html = (out / "aaa-1.html").read_text()
         self.assertIn("<strong>Level 2.</strong>", html)
         self.assertIn("<hr>", html)
         self.assertIn("<em>Quiet.</em>", html)
+
+    def test_founder_signature_integrity_and_legacy_history(self):
+        self.assertEqual(hashlib.sha256(FOUNDER_MESSAGE.encode("utf-8")).hexdigest(),
+                         "85a657c2d2dbd46b6402c91f081327094c2f1b5e5dcf3599f85e6b129bbfd937")
+        legacy = CROWN_BLOCK + "# Before\n\n" + NOTICE + "\n\nAn older story.\n"
+        new = "\n" + SPARK_HEADER + "# After\n\nA new story.\n"
+        self.assertEqual(parse_journal((legacy + new).encode()),
+                         [("Before", "An older story."), ("After", "A new story.")])
+        with self.assertRaisesRegex(ValueError, "FOUNDER_MESSAGE"):
+            parse_journal(legacy.encode(), require_crown=True)
 
     def test_reader_escapes_all_contributed_text(self):
         out = self.root / "reader"

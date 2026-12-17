@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from tools import store
-from tools.chronicles import CROWN_BLOCK
+from tools.chronicles import CROWN_BLOCK, SPARK_HEADER, FOUNDER_MESSAGE
 
 class StoreTests(unittest.TestCase):
     def setUp(self):
@@ -69,7 +69,7 @@ class StoreTests(unittest.TestCase):
             store.read_app(self.app)
 
     def test_reject_active_journal_markup(self):
-        (self.app / "JOURNAL.md").write_text(CROWN_BLOCK + "# Chapter\n" + store.JOURNAL_NOTICE + "\n<img src=x>\n", encoding="utf-8")
+        (self.app / "JOURNAL.md").write_text(SPARK_HEADER + "# Chapter\n" + store.JOURNAL_NOTICE + "\n<img src=x>\n", encoding="utf-8")
         with self.assertRaises(ValueError):
             store.read_app(self.app)
 
@@ -81,18 +81,32 @@ class StoreTests(unittest.TestCase):
     def test_exact_crown_required_for_every_chapter(self):
         path = self.app / "JOURNAL.md"
         original = path.read_text(encoding="utf-8")
-        self.assertTrue(original.startswith(CROWN_BLOCK))
-        path.write_text(original[len(CROWN_BLOCK):], encoding="utf-8")
+        self.assertTrue(original.startswith(SPARK_HEADER))
+        path.write_text(original[len(SPARK_HEADER):], encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "exact SPARK"):
             store.read_app(self.app)
         path.write_text(original + "\n# Next\n\nNew scene.\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "exact SPARK"):
             store.read_app(self.app)
-        path.write_text(original + "\n" + CROWN_BLOCK + "# Next\n\nNew scene.\n", encoding="utf-8")
+        path.write_text(original + "\n" + SPARK_HEADER + "# Next\n\nNew scene.\n", encoding="utf-8")
         store.read_app(self.app)
         path.write_text(original.replace("#", " ", 1), encoding="utf-8")
         with self.assertRaises(ValueError):
             store.read_app(self.app)
+
+    def test_founder_message_is_mandatory_and_exact(self):
+        path = self.app / "JOURNAL.md"
+        original = path.read_text(encoding="utf-8")
+        for changed in (
+            original.replace(SPARK_HEADER, CROWN_BLOCK, 1),
+            original.replace(FOUNDER_MESSAGE, FOUNDER_MESSAGE.replace("personal!", "different!"), 1),
+            original + "\n" + CROWN_BLOCK + "# Next\n\nNew scene.\n",
+        ):
+            path.write_text(changed, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "FOUNDER_MESSAGE"):
+                store.read_app(self.app)
+        path.write_text(original, encoding="utf-8")
+        store.read_app(self.app)
 
     def test_catalogue(self):
         data = store.build_catalog(self.root / "catalogue")
