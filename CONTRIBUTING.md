@@ -23,7 +23,7 @@ Make an app in a fork: put exactly these four files in `apps/<id>/`.
 }
 ```
 
-`python tools/store.py preview apps/yourname-my-app --output preview` generates a downloadable preview bundle (self-contained index.html, legacy installed.html, first-run guide, machine-readable metadata, journal, and all licenses); `python tools/store.py build --output dist` validates every catalogue entry. Do not commit generated `dist/` or `preview/`. Use the fixture in `examples/lab-tap-grid/` as a small reference.
+`python tools/store.py preview apps/yourname-my-app --output preview` generates a downloadable preview bundle (self-contained index.html, legacy installed.html, first-run guide, machine-readable metadata, story-first JOURNAL.html/STORY.txt, archival journal, and all licenses); `python tools/store.py build --output dist` validates every catalogue entry. Do not commit generated `dist/` or `preview/`. Use the fixture in `examples/lab-tap-grid/` as a small reference.
 
 ## Review and inclusion
 

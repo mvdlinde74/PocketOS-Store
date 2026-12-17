@@ -1,5 +1,7 @@
 """Generate a read-only, offline Chronicles reader from a complete Git snapshot."""
 import argparse
+import base64
+import hashlib
 from dataclasses import dataclass
 import html
 import json
@@ -140,8 +142,13 @@ body { margin:0; background:var(--paper); color:var(--ink);
 main { max-width:760px; padding:clamp(20px,5vw,56px); margin:auto; }
 a { color:var(--accent); text-underline-offset:.2em; }
 a:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
-.spark { width:max-content; max-width:100%; overflow-x:auto; margin:0 auto 1.5rem;
+.spark { width:max-content; max-width:100%; overflow-x:auto; margin:1rem auto;
   font:clamp(4px,.9vw,7px)/.7 monospace; color:var(--ink); white-space:pre; }
+.crown { display:block; width:104px; height:104px; object-fit:contain; margin:0 auto 1rem;
+  background:#fff; border-radius:12px; }
+.reader-note { color:var(--muted); font-size:.9rem; }
+.preview-help { padding:1rem; border:1px solid var(--line); border-radius:12px; margin:1rem 0; }
+#screen { width:100% !important; max-height:none !important; }
 .founder { border-block:1px solid var(--line); margin:0 auto 2rem; padding:1rem 0; text-align:center; }
 .founder p { margin:.65em 0; }
 article hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
@@ -164,14 +171,44 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
+def founder_html():
+    # The canonical licensed artwork is pinned byte-for-byte; never substitute
+    # a generic crown icon. The original ASCII source remains available too.
+    crown = (ROOT / "vendor/pocketos-crown.svg").read_bytes()
+    if hashlib.sha256(crown).hexdigest() != "3f2e0e81a4b55499dcd92508669c791821bcb7fb3def4c472318f15088b641f6":
+        raise ValueError("Original PocketOS crown changed")
+    uri = "data:image/svg+xml;base64," + base64.b64encode(crown).decode("ascii")
+    license_text = (ROOT / "vendor/pocketos-LICENSE").read_text(encoding="utf-8")
+    return (f'<!-- Original PocketOS crown license:\n{license_text}\n-->'
+            f'<section class="founder" aria-label="Message from Vincent Teuben">'
+            f'<img class="crown" src="{uri}" alt="Vincent Teuben’s original PocketOS crown">'
+            f'{prose_html(FOUNDER_MESSAGE)}</section>'
+            f'<details><summary>Original ASCII Spark</summary><pre class="spark" role="img" '
+            f'aria-label="Original 58 by 58 ASCII Spark">{esc(SPARK)}</pre></details>')
+
+
+def story_html(journal):
+    chapters = parse_journal(journal)
+    return ('<section id="story"><p class="meta">The PocketOS Chronicles · Fictional office story</p>' +
+            "".join(f'<h1>{esc(title)}</h1><article>{prose_html(body)}</article>' for title, body in chapters) +
+            '</section>')
+
+
+def story_text(journal):
+    chapters = parse_journal(journal)
+    return ("The PocketOS Chronicles — Fictional office story\n\n" +
+            "\n\n".join(f"{title}\n\n{body}" for title, body in chapters) +
+            "\n\n---\n\n" + FOUNDER_MESSAGE)
+
+
 def page(title, contents, head):
     return (
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
-        'style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
+        'style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">'
         f'<title>{esc(title)} · The PocketOS Chronicles</title><style>{STYLE}</style></head>'
-        f'<body><main><pre class="spark" role="img" aria-label="Vincent Teuben’s original PocketOS crown">{esc(SPARK)}</pre><section class="founder" aria-label="Message from Vincent Teuben">{prose_html(FOUNDER_MESSAGE)}</section>{contents}<footer><small>Fictional office serial. Source snapshot: '
+        f'<body><main>{contents}{founder_html()}<footer><small>Fictional office serial. Source snapshot: '
         f'{esc(head[:12])}. Canon only when built from accepted official main; '
         'branch/PR snapshots are unpublished previews.</small></footer></main></body></html>\n'
     )

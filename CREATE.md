@@ -27,8 +27,8 @@ if the assistant does not discover the protocol from the short command.
 |---|---|---|
 | Proposal | Eline's single visual concept, the objective, controls, supported target and one Isis cost estimate; **Build!** and **Change concept** controls | No writes or code generation yet. Wait for explicit build approval. |
 | Authorized | “Hey ho, let's go!”, “Push to main!” or **Build** | Verify the user's own fork and create `app/<id>`; never treat this as upstream write permission. |
-| Building | One brief progress update explaining what is being made, with uncertainty if blocked | Build only the approved app and its fictional office chapter. Run available checks; do not install or launch privileged code. |
-| Preview | One prominent **Play / Test game** action, actual preview, simple controls, explicit runtime status and one journal teaser | Let the user play first. Offer **Accept & submit**, **Change**, or **Hold** after the candidate is available. |
+| Building | Full readable fictional episode first, then concise engineering progress | Draft and present the complete story immediately after build approval, before long build/test work; build only the approved app. |
+| Preview | One prominent **Play / Test game** action, actual preview, simple controls, explicit runtime status and links to the already delivered story | Let the user play first. Offer **Accept & submit**, **Change**, or **Hold** after the candidate is available. |
 | Accepted by author | The accepted version and commit, known limitations and the journal | With explicit submission approval, open a PR from their own fork. The PR is not Store acceptance. |
 | Under review | PR link and evidence/check status | Independent maintainer reviews source, capabilities, license, journal and runtime evidence; no automatic merge. |
 | Listed | A maintainer merged the exact app on official main | Catalogue eligibility only; public deployment, download and native integration are separate. |
@@ -51,7 +51,7 @@ Do not add an extra confirmation after the user has explicitly chosen Build.
 **Eline** — one original visual concept. Show an actual concept render if
 supported by the host; otherwise use a clearly labelled text concept or
 UI description, never pass it off as an actual generated image or running
-app. Keep one task, one clear action, readable labels, large touch targets,
+app. Use the exact original pinned PocketOS crown SVG when available; otherwise use the PocketOS wordmark, never a generic crown icon or emoji. Keep one task, one clear action, readable labels, large touch targets,
 consistent spacing, predictable keyboard/touch controls and meaningful
 feedback. Respect the 800×480 RGB565 supported surface; test contrast,
 clipping and keyboard/touch where real execution is available.
@@ -76,6 +76,16 @@ ask before proceeding. No background spending.
 
 ## First playable preview
 
+Immediately after Build approval, draft and present the **full readable
+fictional episode directly in the conversation**, before lengthy build/test
+work where streaming is supported. If the host cannot stream during work,
+put the story first in the completed response. Title and prose before
+branding, implementation status and controls. Never force the user to
+open a file just to begin reading. Preserve the byte-identical archival
+JOURNAL.md/TXT; JOURNAL.html and STORY.txt are story-first reading editions.
+The HTML reader renders Vincent's pinned original SVG and exact signed
+message at the end; the archival ASCII remains available separately.
+
 Keep the preview output small: app name/version, one prominent **Play / Test
 game** action pointing to the actual playable preview, one-line keyboard/touch
 controls and honest qualification status. A button must open a real executable
@@ -84,18 +94,18 @@ preview, not a static mockup or a download that cannot execute scripts.
 The default Store builder now generates a self-contained `index.html`.
 It includes the pinned, verified ATUM Stage 0 and RAITH ABI 1 WASM, boots
 from RAM without IndexedDB, an installer, or a runtime network fetch, and
-uses the original RAITH framebuffer/presenter. The unchanged legacy
+uses the original RAITH framebuffer/presenter. The bounded legacy
 read-only runtime route is available as `installed.html`, never required
 for the normal Create journey. Do not have the LLM reproduce/truncate the
 runtime bytes; transfer the actual built file.
 
 Prefer an executable isolated in-chat artifact when the host really
-supports WebAssembly and Web Crypto. If it does not, offer one direct
+supports WebAssembly and JavaScript. The portable loader preserves SHA-256 verification through a local SHA-256 implementation when WebCrypto is unavailable. If it does not, offer one direct
 link to a private, separate-origin executable browser preview where the
 user authorized private testing and the host provides such a facility.
 A provider's sign-in gate may still apply; disclose it. When neither is
 available, deliver the exact self-contained file with opening instructions
-(HTTPS or loopback browser, not a non-executing file viewer). Do not
+(full browser, not a non-executing file viewer). If scripts are blocked the initial status stays NOT STARTED and the story is visible without scripts. On boot error or timeout, show real diagnostics. Offer the visual concept or a verified actual first-frame image as a clearly labelled non-playable fallback. Do not
 mislabel a download as an instant launch or silently publish the app.
 
 Run only on a disposable separate origin/profile, without unrelated
@@ -105,9 +115,7 @@ must be tested in the host before saying it ran; a user-reported play test is
 evidence of that specific host/device only. See [SECURITY.md](SECURITY.md).
 
 Point to `README.txt` for opening instructions, `preview.json` for hashes
-and build status, and `JOURNAL.md` for the full chapter. Offer the byte-identical
-`JOURNAL.txt` as a viewer-independent fallback, and present the complete
-chapter inline on request or if the viewer fails. Never require a retry
+and build status, and JOURNAL.html / STORY.txt for the story-first reading editions. Keep the byte-identical canonical JOURNAL.md / JOURNAL.txt available as archival files. Never require a retry
 of a broken viewer as the only option. No claims of
 publication, native installation, or independent approval. Keep the **Play**,
 **Change**, and **Hold** actions accessible; ask for explicit **Accept &
@@ -141,11 +149,11 @@ serial. Apply the mandatory [editorial contract and checklist](JOURNAL_FORMAT.md
 character-driven scenes, ongoing story arcs, authentic voices and a
 standalone payoff. Write for the pleasure of reading, not to pressure
 people into spending or generating more apps. Include one `apps/<id>/JOURNAL.md` in the same fork branch, after
-build authorization, and offer it with the preview. Storytelling is
+build authorization, and present the complete readable chapter before building. Storytelling is
 part of the pleasure, not a substitute for engineering or evidence.
 
 - Read [the established fictional team](https://github.com/vincentteuben/PocketOS/blob/main/doc/TEAM.md) (when available; otherwise use the public project team description) and a bounded sample (e.g. three) of the latest accepted Store stories in chronological official PR merge/commit order, oldest of that sample first, not alphabetical app ID. Maintain character voices, the existing setting, consequences and a thread that the next episode can continue. For simultaneous submissions that did not have access to each other, write parallel/interleaved scenes, not an invented episode sequence. Do not assign a new shared mutable index. If an earlier story or chronology is unavailable, state that rather than invent its content.
-- Begin every chapter with Vincent's exact fenced ASCII crown from
+- Begin every archival Markdown chapter with Vincent's exact fenced ASCII crown from
   [SPARK.txt](SPARK.txt), immediately followed by the signed message in
   [FOUNDER_MESSAGE.txt](FOUNDER_MESSAGE.txt) between Markdown horizontal rules.
   Frank guards the message. Eline verifies the design, CP guards the original,
@@ -164,8 +172,7 @@ part of the pleasure, not a substitute for engineering or evidence.
   secrets, private conversations, real personal details, real-world
   personal accusations, or presumed user emotions. User-specific
   story material requires explicit permission; default to omitting it.
-- A draft chapter stays in the app fork with the candidate; show a spoiler-free teaser
-  and let the user review the full text before submission. A rejected
+- A draft chapter stays in the app fork with the candidate; present the complete readable text immediately after build authorization and let the user review it before submission. A rejected
   app's chapter is not official canon. Only merged submissions become
   canonical; accepted chapters are not silently rewritten.
 - An app update appends a new clearly titled chapter to that app's
