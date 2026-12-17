@@ -18,6 +18,8 @@ jobs:
       - run: python3 -m unittest discover -s tests
       - run: python3 tools/store.py build --output dist
       - run: python3 tools/store.py preview examples/lab-tap-grid --output preview
+      - name: Execute only the pinned maintainer fixture (real WASM, cold host)
+        run: node tests/test_portable_runtime.cjs preview/lab-tap-grid/index.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pocketos-store-preview

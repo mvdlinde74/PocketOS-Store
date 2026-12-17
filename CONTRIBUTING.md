@@ -2,7 +2,7 @@
 
 ## Supported v1 format
 
-`raith-web-v1` is a browser/LLM preview format, **not** a PocketOS native `.pos` package. Origin-local RAITH ABI 1 (800×480 RGB565) is required. Capability surface: drawing and keyboard/touch input only; camera, audio, filesystem and network are not provided by this format. Native or other capability requests need a separate qualified SDK path. Never advertise unsupported hardware.
+`raith-web-v1` is a browser/LLM preview format, **not** a PocketOS native `.pos` package. RAITH ABI 1 (800×480 RGB565) is required; the standard preview bundles the exact runtime and boots it in RAM, without installing anything. Capability surface: drawing and keyboard/touch input only; camera, audio, filesystem and network are not provided by this format. Native or other capability requests need a separate qualified SDK path. Never advertise unsupported hardware.
 
 Make an app in a fork: put exactly these four files in `apps/<id>/`.
 
@@ -23,7 +23,7 @@ Make an app in a fork: put exactly these four files in `apps/<id>/`.
 }
 ```
 
-`python tools/store.py preview apps/yourname-my-app --output preview` generates a downloadable preview bundle (HTML, first-run guide, machine-readable metadata, journal, and both licenses); `python tools/store.py build --output dist` validates every catalogue entry. Do not commit generated `dist/` or `preview/`. Use the fixture in `examples/lab-tap-grid/` as a small reference.
+`python tools/store.py preview apps/yourname-my-app --output preview` generates a downloadable preview bundle (self-contained index.html, legacy installed.html, first-run guide, machine-readable metadata, journal, and all licenses); `python tools/store.py build --output dist` validates every catalogue entry. Do not commit generated `dist/` or `preview/`. Use the fixture in `examples/lab-tap-grid/` as a small reference.
 
 ## Review and inclusion
 
