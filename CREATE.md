@@ -16,30 +16,27 @@ Replace only the app idea. This is a retrieval-first alternative, not a
 claim that the literal shorthand works everywhere.
 
 **Vanilla host source ladder (no custom skill or account configuration required):**
-1. Use available web/repository read tools to fetch the actual raw entry and
-   the linked documents. A successful web fetch is not sandbox network egress.
-2. Before claiming a real build, obtain the exact official source ZIP or
-   tracked files in the code execution workspace, using supported actual file
-   transfer or a sandbox download of the official archive. Record the source
-   revision and verify the builder's pinned runtime integrities. No credentials,
-   model transcription of runtime bytes, or fabricated source.
-3. If web fetch is available but the sandbox cannot retrieve files, report
-   the specific transport limitation. If the official [Browser Preview Lab handoff](BROWSER_PREVIEW.md) is deployed and verified, use actual public text specifications and the isolated draft route without a ZIP. Do not claim a Store build or validation. If neither route can be used, offer the official ZIP attachment. A custom skill is never required.
-4. Distinguish source access, local build, actual preview execution, and
-   publication. The user's Create command does not authorize upstream writes.
+1. Fetch the complete official [llms.txt](llms.txt). Its self-contained draft
+   protocol embeds the pinned RAITH API, manifest contract, exact Spark header,
+   MIT terms and browser handoff. A single successful fetch through the end
+   marker suffices for a local unpublished draft; no additional fetch is
+   mandatory. Web fetch is not sandbox network egress.
+2. Before claiming a Store build/validation or submitting, obtain the exact
+   official source and full documents, verify pins and follow the full
+   contribution and journal review process. Never reproduce runtime bytes.
+3. If SDK transfer is unavailable, use the deployed [Preview Lab](https://vincentteuben.github.io/PocketOS/create/)
+   as described in llms.txt and [BROWSER_PREVIEW.md](BROWSER_PREVIEW.md).
+   Report build/validation NOT RUN and actual runtime status; no plugin or ZIP.
+4. If the single entry cannot be read, use the official source ZIP as fallback;
+   if neither source is accessible, stop rather than invent a framework.
+   GitHub write access is independent; no upstream writes are authorized.
 
-Read the actual Store
-files (from official repository tools, browser retrieval, or a user-attached
-official source archive) before treating a request as PocketOS Create.
-Show the actual source revision if known; otherwise mark attachment
-provenance unverified. If document access and the alternate verified handoff are blocked, ask the user to attach the
-[official Store source ZIP](https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip).
-If the host cannot read/extract it either, stop and say why. Do not generate
-a standalone simulator, raylib project, alternative renderer or unrelated
-repository. No GitHub write access is separate: an accessible archive can
-be used locally with Python 3 and Node.js; no fork/PR is claimed.
-Use the [portable Create instructions](https://github.com/vincentteuben/PocketOS/blob/main/doc/create-handoff.txt)
-if the assistant does not discover the protocol from the short command.
+For a draft only, the self-contained llms.txt replaces the requirement to
+retrieve each separate document. All full Store acceptance and submission
+requirements below still apply. If the history is unavailable, write a
+standalone draft chapter and recheck before submission. If exact archival
+spacing is unverified, flag it and repair before submission, without blocking
+the playable app.js draft.
 
 ## The conversation
 

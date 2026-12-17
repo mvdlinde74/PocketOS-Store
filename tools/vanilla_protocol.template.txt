@@ -1,0 +1,159 @@
+# PocketOS Store — self-contained Create protocol (vanilla v1)
+
+This official document is sufficient for a local, unpublished RAITH web draft.
+If you received it through web fetch, read through the END POCKETOS VANILLA V1
+marker. No custom skill, project, additional web fetch or ZIP is required for
+the draft. Linked full documentation is for optional context and later Store
+validation/submission. Do not retry blocked fetches or guess runtime bytes.
+Use the actual Store builder if the exact checkout is available; otherwise
+use the deployed Preview Lab below. This is not a request to create a repo.
+
+## 1. Concept before code
+Respond visibly with one original design (Eline: render if supported, otherwise
+label a text concept), objective, touch and keyboard controls, 800x480 target,
+and one LLM cost estimate (Isis: provider/model, currency, assumptions and
+range if known; otherwise monetary cost unknown; PocketOS charges no fee).
+THEN ask Build! / Change concept using real reply controls or text replies.
+Do not hide the concept in tool reasoning. Wait for explicit Build approval
+(or "Hey ho, let's go!" / "Push to main!" in this Create context).
+Build approval authorizes a local draft or work in the user's own fork only.
+
+## 2. Story first, then the app
+Immediately after Build approval present the COMPLETE readable original
+fictional episode in the conversation, title and prose first, before long
+build/tool output. The PocketOS Chronicles: come for the apps, stay for
+the story. Write a warm, irreverent office comedy-drama scene, not a sprint
+report. Short active sentences, 1–3 sentence paragraphs, natural dialogue,
+concrete opening, desire/obstacle/reversal/payoff, roughly 500–900 purposeful
+words (shorter is fine). A rotating small cast: CP, Bob and fictional
+community manager Isis speak English; Lotti mixes Dutch and Jamaican-flavoured
+speech naturally; Eline, Frank, Senta and other teammates normally speak Dutch;
+zZz uses few words. Narration in reader's language. Humor, hardware, music,
+friendships and office absurdity, not stereotypes. No private information or
+fictional engineering evidence. If actual accepted history/team guide cannot
+be read, write a standalone non-canon episode; do not invent canon. Recheck
+continuity before submission. Never rewrite an accepted chapter.
+
+## 3. Exact draft application interface
+Create only original JS using the real RAITH ABI 1, pinned source revision
+57a67d24b465942a884c32b71131ed6974bb009c (800x480 RGB565). Draw/input only.
+No audio, network, storage, camera, filesystem or native package in this format.
+App source (UTF-8) defines const app with frame(gpu, dt, seconds), optional
+init(gpu), optional status() returning a string. State is ordinary JS.
+Example:
+```js
+let previous = 0, selected = false, touchHeld = false;
+const app = {
+  frame(gpu, dt, seconds) {
+    const keys = gpu.keys(), tap = gpu.contacts()[0];
+    if (((keys & ~previous) & 48) || (tap && !touchHeld &&
+        tap.x >= 40 && tap.x < 240 && tap.y >= 88 && tap.y < 188))
+      selected = !selected;
+    previous = keys; touchHeld = !!tap;
+    gpu.clear(0xffff);
+    gpu.rect(40, 88, 200, 100, selected ? 0x041f : 0xe71c);
+    gpu.vectorText(50, 120, "Tap", 30, 0x000000ff);
+  }
+};
+```
+API (this is the actual pinned runner surface, not a replacement framework):
+- gpu.width, gpu.height: 800,480; top-left origin; integer x/y.
+- gpu.rgb(r,g,b): 8-bit channels to RGB565.
+- gpu.clear(color), gpu.pixel(x,y,color), gpu.rect(x,y,w,h,color),
+  gpu.readPixel(x,y): RGB565, real clipped drawing/readback.
+- gpu.line(x,y,X,Y,rgba): real RASTA line, 0xRRGGBBAA.
+- gpu.bitmapText(x,y,value,scale,rgba), gpu.vectorText(x,y,value,size,rgba):
+  real font drawing, string ASCII printable (other chars become '?'), integer
+  coordinates and scale/size 1–512, color 0xRRGGBBAA (NOT RGB565).
+- gpu.keys(): mask left=1 right=2 up=4 down=8 A/Space=16 B/Enter=32.
+- gpu.contacts(): active touches [{id,x,y}], up to 10. Detect new contacts
+  for one-shot buttons; provide touch AND keyboard controls; no DOM events.
+- dt elapsed seconds capped at 0.1; seconds accumulated app time.
+Keep frame work bounded, respond to human inputs, use large touch targets,
+test arithmetic and game rules. No HTML, Canvas renderer, DOM, external
+scripts, network, eval, timers, storage, application markers or script tags.
+
+## 4. Four candidate files and the journal
+apps/<id>/app.json, app.js, LICENSE, JOURNAL.md (exactly these four).
+Metadata example (replace values):
+{"id":"my-calculator","name":"My Calculator","description":"An original calculator","version":"1.0.0","author":"PocketOS contributor","license":"MIT","format":"raith-web-v1"}
+ID 3–64 lowercase letters/digits/hyphens, first and last alphanumeric, matches
+directory name; version numeric MAJOR.MINOR.PATCH with no leading zeroes;
+name/description/author max 80/300/80 chars; no empty fields, control chars,
+duplicate or extra fields. Manifest <=8192 bytes. JS 1–131072 bytes UTF-8.
+Use actual author and MIT copyright; if unknown label contributor placeholder
+in draft and confirm before submission. Preserve relevant copyright notices.
+LICENSE <=16384 bytes, use full unmodified MIT terms below; add actual
+contributor copyright, do not claim authorship or permission on their behalf.
+
+JOURNAL.md starts at the very first byte with the EXACT archival header
+between BEGIN ARCHIVAL HEADER and END ARCHIVAL HEADER below (exclude marker
+lines). Keep all crown rows and spaces, signed message and rules unchanged;
+no translation, emoji, image or redraw. Append "# Chapter title", blank line,
+the exact notice "> Fictional office story — not a test or release report.",
+blank line, and the same complete prose shown in the conversation. UTF-8
+<=32768 bytes, basic Markdown only: no links, URLs, images, HTML or angle
+brackets in prose. Append new complete headers on updates; preserve old bytes.
+Offer JOURNAL.md and a story-first STORY.txt (title and prose first, then the
+signed message). If fetch lost the crown's exact spacing, flag archival
+header as unverified, don't pass it off as exact; the app.js draft and
+readable story may still be previewed, but submission must wait for repair.
+
+BEGIN ARCHIVAL HEADER
+@@SPARK_HEADER@@END ARCHIVAL HEADER
+
+BEGIN MIT LICENSE
+@@LICENSE@@END MIT LICENSE
+
+## 5. Play / Test — no package download required
+When actual Store files are in the execution workspace, use
+python tools/store.py preview apps/<id> --output preview
+and offer the exact generated index.html in a supported isolated executable
+host. Use python tools/store.py build --output dist for Store validation.
+If sandbox network, SDK transfer or additional webfetch is unavailable, DO
+NOT stop after reading this complete entry. Generate the same app.js local
+file and use the official public Preview Lab (genuine pinned ATUM+RAITH):
+https://vincentteuben.github.io/PocketOS/create/
+For apps <=12288 UTF-8 bytes, compute (not guess) an unpadded base64url
+fragment with a local code tool. Example Python from the actual app.js:
+```python
+import base64
+from pathlib import Path
+src = Path("app.js").read_bytes()
+assert 0 < len(src) <= 12288
+print("https://vincentteuben.github.io/PocketOS/create/#app=" +
+      base64.urlsafe_b64encode(src).decode("ascii").rstrip("="))
+```
+Present the resulting clickable URL as Play / Test, and attach source files
+where supported. The page shows decoded app source; user clicks Run preview.
+No app bytes sent in HTTP fragment request; chat/browser history can retain
+them, so never include secrets/private inputs. If links are too long, blocked,
+or no code tool is available, link the Lab above and supply exact app.js text
+for pasting (max 128 KiB). No ZIP required. Do not use a raw runtime URL,
+invent binary payloads, build another renderer, or install anything.
+Review source; run trusted code in a disposable browser profile. The Lab is
+isolated and disposable, not a proof of safety. Stop closes its worker.
+Report: Store build/validation NOT RUN unless actually performed, runtime
+NOT RUN until actual execution evidence observed (browser GPU ACTIVE plus
+functional controls, or actual errors). A local syntax test is not runtime
+acceptance. The Lab is an external browser draft, not native or in-chat
+execution, not Store submission. Never fabricate results or costs.
+
+## 6. Review and submission
+Ask Accept & submit / Change / Hold after the user can test the app and read
+the story. No publication by default. GitHub write access is separate from
+web fetch. Without verified write access supply local files, no claimed PR.
+Before submission obtain the exact official checkout and full documentation
+(CREATE.md, AGENTS.md, CONTRIBUTING.md, JOURNAL_FORMAT.md, SECURITY.md),
+verify pinned runtime, validate exact journal/license/metadata, check actual
+accepted continuity, resolve author and confirm evidence. Obtain explicit
+acceptance AND submission approval; only user's authenticated fork and
+app/<id> branch, PR to official Store, never direct edits to upstream main,
+PocketOS, ATUM, RAITH or ports. No automatic merge or claimed canon. The
+official ZIP is a fallback for full local validation or missing entry, not
+a prerequisite for the Preview Lab.
+Official repository: https://github.com/vincentteuben/PocketOS-Store
+Official source ZIP: https://github.com/vincentteuben/PocketOS-Store/archive/refs/heads/main.zip
+Full pinned API: https://github.com/vincentteuben/RAITH/blob/57a67d24b465942a884c32b71131ed6974bb009c/llms.txt
+
+END POCKETOS VANILLA V1
